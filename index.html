@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Aaron Rumenera — Systems & AI Automation Engineer</title>
+<title>Aaron Rumenera — AI Automation & Systems Engineer</title>
 <meta name="description" content="Aaron Rumenera is an AI automation and systems engineer in Kigali, Rwanda. I build production workflows that connect APIs, databases, webhooks, and LLMs into reliable operational infrastructure." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -23,7 +23,6 @@
     --amber-glow: rgba(255, 158, 61, 0.14);
     --emerald: #3ddc97;
     --emerald-glow: rgba(61, 220, 151, 0.12);
-    --crimson: #ff5d5d;
     --serif: 'Instrument Serif', Georgia, serif;
     --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
     --sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
@@ -57,7 +56,6 @@
   a { color: inherit; text-decoration: none; }
   ::selection { background: var(--amber); color: #0a0805; }
 
-  /* NAV */
   nav {
     position: sticky; top: 0; z-index: 100;
     background: rgba(8,9,12,0.82);
@@ -77,7 +75,6 @@
   .nav-links a::before { content: '/'; color: var(--text-mute); margin-right: 4px; }
   @media (max-width: 720px) { .nav-links { display: none; } }
 
-  /* HERO */
   header.hero { padding: 96px 0 64px; }
   .kicker {
     font-family: var(--mono); font-size: 12px; color: var(--emerald);
@@ -119,9 +116,7 @@
   .lede strong { color: var(--text); font-weight: 600; }
   .lede em { color: var(--amber); font-style: italic; font-family: var(--serif); font-size: 1.06em; }
 
-  .meta-row {
-    display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px;
-  }
+  .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
   .meta-pill {
     font-family: var(--mono); font-size: 11.5px; color: var(--text-dim);
     padding: 6px 11px; border: 1px solid var(--border); border-radius: 100px;
@@ -129,7 +124,6 @@
   }
   .meta-pill b { color: var(--emerald); font-weight: 500; }
 
-  /* CTA */
   .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
   .btn {
     display: inline-flex; align-items: center; gap: 8px;
@@ -142,9 +136,7 @@
   .btn-primary:hover { background: #ffb266; transform: translateY(-1px); }
   .btn-ghost { border-color: var(--border-bright); color: var(--text); background: var(--bg-elev); }
   .btn-ghost:hover { border-color: var(--amber); color: var(--amber); }
-  .btn svg { width: 14px; height: 14px; }
 
-  /* SIDEBAR / STATUS CARD */
   .status-card {
     background: var(--bg-card); border: 1px solid var(--border);
     border-radius: 12px; padding: 22px;
@@ -160,7 +152,6 @@
   .status-row .v.ok { color: var(--emerald); }
   .status-row .v.warn { color: var(--amber); }
 
-  /* SECTIONS */
   section { padding: 72px 0; border-top: 1px solid var(--border); }
   .sec-head { margin-bottom: 36px; }
   .sec-tag {
@@ -168,21 +159,16 @@
     letter-spacing: 0.14em; text-transform: uppercase; margin-bottom: 12px;
     display: flex; align-items: center; gap: 12px;
   }
-  .sec-tag::after {
-    content: ''; flex: 1; height: 1px; background: var(--border);
-  }
+  .sec-tag::after { content: ''; flex: 1; height: 1px; background: var(--border); }
   h2 {
     font-family: var(--serif);
     font-size: clamp(32px, 4.5vw, 48px);
-    font-weight: 400;
-    line-height: 1.05;
-    letter-spacing: -0.015em;
-    margin-bottom: 10px;
+    font-weight: 400; line-height: 1.05;
+    letter-spacing: -0.015em; margin-bottom: 10px;
   }
   h2 em { font-style: italic; color: var(--amber); }
   .sec-sub { color: var(--text-dim); font-size: 15px; max-width: 620px; }
 
-  /* TERMINAL */
   .terminal {
     background: #050608; border: 1px solid var(--border-bright);
     border-radius: 14px; overflow: hidden;
@@ -208,7 +194,6 @@
   .line.user { color: var(--emerald); }
   .line.ai { color: var(--text); }
   .line.sys { color: var(--text-mute); font-style: italic; }
-  .line.hl { color: var(--amber); }
 
   .term-input-row {
     display: flex; align-items: center; gap: 10px;
@@ -233,7 +218,6 @@
   }
   .term-hint code { color: var(--amber); }
 
-  /* ARCHITECTURE FLOW */
   .flow-card {
     background: var(--bg-card); border: 1px solid var(--border);
     border-radius: 14px; padding: 28px; margin-top: 24px;
@@ -245,7 +229,7 @@
   .flow-node {
     padding: 10px 16px; border: 1px solid var(--border-bright);
     border-radius: 8px; background: var(--bg-elev); color: var(--text);
-    position: relative; transition: border-color .2s;
+    transition: border-color .2s;
   }
   .flow-node:hover { border-color: var(--amber); color: var(--amber); }
   .flow-node.accent { border-color: var(--amber); color: var(--amber); background: var(--amber-glow); }
@@ -257,7 +241,6 @@
   }
   .flow-caption b { color: var(--text-dim); }
 
-  /* STACK MATRIX */
   .stack-cols {
     display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 14px;
@@ -278,7 +261,6 @@
     border: 1px solid var(--border);
   }
 
-  /* PROJECTS */
   .proj-list { display: grid; gap: 16px; }
   .proj-card {
     background: var(--bg-card); border: 1px solid var(--border);
@@ -288,20 +270,14 @@
   }
   .proj-card:hover { border-color: var(--border-bright); background: var(--bg-card-hover); }
   @media (max-width: 720px) { .proj-card { grid-template-columns: 1fr; } }
-
-  .proj-num {
-    font-family: var(--mono); font-size: 11px; color: var(--text-mute);
-    margin-bottom: 8px;
-  }
+  .proj-num { font-family: var(--mono); font-size: 11px; color: var(--text-mute); margin-bottom: 8px; }
   .proj-card h3 {
     font-family: var(--serif); font-size: 26px; font-weight: 400;
     line-height: 1.15; margin-bottom: 10px;
   }
   .proj-card h3 em { font-style: italic; color: var(--amber); }
   .proj-desc { color: var(--text-dim); font-size: 14.5px; margin-bottom: 14px; max-width: 580px; }
-  .proj-meta {
-    display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px;
-  }
+  .proj-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
   .proj-meta .tag { color: var(--amber); border-color: var(--amber-glow); }
   .proj-outcome {
     font-family: var(--mono); font-size: 12px; color: var(--emerald);
@@ -314,29 +290,21 @@
     font-family: var(--mono); font-size: 12px;
   }
   .proj-year { color: var(--text-mute); }
-  .proj-link {
-    color: var(--text-dim); display: inline-flex; align-items: center; gap: 4px;
-    transition: color .15s;
-  }
+  .proj-link { color: var(--text-dim); display: inline-flex; align-items: center; gap: 4px; transition: color .15s; }
   .proj-link:hover { color: var(--amber); }
 
-  /* GITHUB */
   .gh-card {
     background: var(--bg-card); border: 1px solid var(--border);
     border-radius: 14px; padding: 28px;
     display: grid; grid-template-columns: auto 1fr; gap: 32px; align-items: center;
   }
   @media (max-width: 640px) { .gh-card { grid-template-columns: 1fr; gap: 16px; } }
-  .gh-big {
-    font-family: var(--serif); font-size: 64px; line-height: 1;
-    color: var(--amber); font-weight: 400;
-  }
+  .gh-big { font-family: var(--serif); font-size: 64px; line-height: 1; color: var(--amber); font-weight: 400; }
   .gh-label { font-family: var(--mono); font-size: 12px; color: var(--text-dim); margin-top: 6px; }
   .gh-right h3 { font-size: 16px; margin-bottom: 8px; font-weight: 600; }
   .gh-right p { color: var(--text-dim); font-size: 14px; margin-bottom: 10px; }
   .gh-right a { color: var(--amber); font-family: var(--mono); font-size: 12.5px; }
 
-  /* CONTACT */
   .contact-box {
     background: linear-gradient(135deg, var(--bg-card) 0%, var(--bg-elev) 100%);
     border: 1px solid var(--border-bright);
@@ -351,14 +319,10 @@
   }
   .contact-box h3 {
     font-family: var(--serif); font-size: 32px; font-weight: 400;
-    line-height: 1.2; margin-bottom: 14px;
-    position: relative;
+    line-height: 1.2; margin-bottom: 14px; position: relative;
   }
   .contact-box h3 em { font-style: italic; color: var(--amber); }
-  .contact-box p {
-    color: var(--text-dim); font-size: 15px; max-width: 620px;
-    margin-bottom: 24px; position: relative;
-  }
+  .contact-box p { color: var(--text-dim); font-size: 15px; max-width: 620px; margin-bottom: 24px; position: relative; }
   .contact-links { display: flex; flex-wrap: wrap; gap: 10px; position: relative; }
 
   footer {
@@ -478,46 +442,31 @@
       <div class="stack-cat">
         <h4>Orchestration</h4>
         <div class="stack-tags">
-          <span class="tag">n8n</span>
-          <span class="tag">Make</span>
-          <span class="tag">Zapier</span>
-          <span class="tag">Cloudflare Workers</span>
+          <span class="tag">n8n</span><span class="tag">Make</span><span class="tag">Zapier</span><span class="tag">Cloudflare Workers</span>
         </div>
       </div>
       <div class="stack-cat">
         <h4>Code</h4>
         <div class="stack-tags">
-          <span class="tag">Python</span>
-          <span class="tag">JavaScript</span>
-          <span class="tag">Node.js</span>
-          <span class="tag">Google Apps Script</span>
+          <span class="tag">Python</span><span class="tag">JavaScript</span><span class="tag">Node.js</span><span class="tag">Google Apps Script</span>
         </div>
       </div>
       <div class="stack-cat">
         <h4>Data</h4>
         <div class="stack-tags">
-          <span class="tag">PostgreSQL</span>
-          <span class="tag">MySQL</span>
-          <span class="tag">SQL</span>
-          <span class="tag">Airtable</span>
+          <span class="tag">PostgreSQL</span><span class="tag">MySQL</span><span class="tag">SQL</span><span class="tag">Airtable</span>
         </div>
       </div>
       <div class="stack-cat">
         <h4>Integration</h4>
         <div class="stack-tags">
-          <span class="tag">REST APIs</span>
-          <span class="tag">Webhooks</span>
-          <span class="tag">Notion API</span>
-          <span class="tag">Slack API</span>
-          <span class="tag">Gmail API</span>
+          <span class="tag">REST APIs</span><span class="tag">Webhooks</span><span class="tag">Notion API</span><span class="tag">Slack API</span><span class="tag">Gmail API</span>
         </div>
       </div>
       <div class="stack-cat">
         <h4>Ops</h4>
         <div class="stack-tags">
-          <span class="tag">Docker</span>
-          <span class="tag">Git</span>
-          <span class="tag">GitHub Actions</span>
+          <span class="tag">Docker</span><span class="tag">Git</span><span class="tag">GitHub Actions</span>
         </div>
       </div>
     </div>
@@ -630,4 +579,118 @@
         whether it can be automated and how I'd wire it.
       </p>
       <div class="contact-links">
-        <a class="btn btn
+        <a class="btn btn-primary" href="mailto:aaronrumenera07@gmail.com">Email me →</a>
+        <a class="btn btn-ghost" href="https://github.com/Aaron90210" target="_blank" rel="noopener">GitHub</a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/aaron-rumenera-2b5a401aa" target="_blank" rel="noopener">LinkedIn</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="wrap">
+  <div>© <span id="year"></span> Aaron Rumenera — Kigali, RW</div>
+  <div>single static file · GitHub Pages · zero build step</div>
+</footer>
+
+<script>
+const body = document.getElementById('termBody');
+const input = document.getElementById('termInput');
+document.getElementById('year').textContent = new Date().getFullYear();
+
+const ENDPOINT = ""; /* set to Cloudflare Worker URL to enable live AI */
+
+const kb = [
+  { keys: ['help', 'commands', '?'], ans:
+    "available commands:\n" +
+    "  help      this list\n" +
+    "  stack     tools & layers\n" +
+    "  projects  selected work\n" +
+    "  contact   how to reach Aaron\n" +
+    "  about     short bio\n" +
+    "  hire      engagement types\n" +
+    "or ask a question in plain English." },
+  { keys: ['stack', 'tech', 'tools', 'use'], ans:
+    "orchestration : n8n, Make, Zapier, Cloudflare Workers\n" +
+    "code          : Python, JavaScript, Node.js, Google Apps Script\n" +
+    "data          : PostgreSQL, MySQL, SQL, Airtable\n" +
+    "integration   : REST, webhooks, Notion API, Slack API, Gmail API\n" +
+    "ops           : Docker, Git, GitHub Actions" },
+  { keys: ['project', 'work', 'built', 'ship', 'portfolio'], ans:
+    "01  lead intake → CRM → Slack   (n8n · webhooks · Airtable)\n" +
+    "02  inbox triage w/ AI          (Make · Gmail API · LLM)\n" +
+    "03  this AI terminal            (Cloudflare Workers · Gemini)\n" +
+    "ask about any of them for detail." },
+  { keys: ['contact', 'email', 'reach', 'hire', 'linkedin', 'call'], ans:
+    "email    : aaronrumenera07@gmail.com\n" +
+    "github   : github.com/Aaron90210\n" +
+    "linkedin : linkedin.com/in/aaron-rumenera-2b5a401aa\n" +
+    "engagements: end-to-end automation builds · fixed-scope audits\n" +
+    "response : under 24h" },
+  { keys: ['about', 'who', 'bio', 'you', 'yourself'], ans:
+    "Aaron Rumenera — AI automation & systems engineer in Kigali, Rwanda (UTC+2).\n" +
+    "I design deterministic pipelines with an LLM at the reasoning step and code when the\n" +
+    "logic needs to live somewhere durable. Remote-first, async-friendly." },
+  { keys: ['location', 'where', 'based', 'timezone', 'tz'], ans:
+    "Kigali, Rwanda — CAT (UTC+2). Overlaps comfortably with EMEA and most of the US day." },
+  { keys: ['hello', 'hi', 'hey', 'yo'], ans:
+    "hey. ask me about stack, projects, or how to get in touch — or type 'help'." }
+];
+
+function appendLine(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'line ' + (cls || 'ai');
+  d.textContent = text;
+  body.appendChild(d);
+  body.scrollTop = body.scrollHeight;
+}
+
+function builtInAnswer(q) {
+  const lower = q.toLowerCase();
+  for (const item of kb) {
+    if (item.keys.some(k => lower.includes(k))) return item.ans;
+  }
+  return "no built-in answer for that yet. try 'help', 'stack', 'projects', 'contact'. (live AI activates once the Worker endpoint is connected.)";
+}
+
+async function askAI(q) {
+  if (!ENDPOINT) return builtInAnswer(q);
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q })
+    });
+    if (!res.ok) throw new Error('bad status');
+    const data = await res.json();
+    return data.answer || builtInAnswer(q);
+  } catch {
+    return builtInAnswer(q);
+  }
+}
+
+appendLine("aaron@portfolio:~$ ./ask-aaron --interactive", 'sys');
+appendLine("context loaded · type 'help' for commands", 'sys');
+appendLine("", 'sys');
+
+input.addEventListener('keydown', async (e) => {
+  if (e.key !== 'Enter') return;
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  appendLine('$ ' + q, 'user');
+  const ans = await askAI(q);
+  appendLine(ans, 'ai');
+});
+
+(async () => {
+  const el = document.getElementById('ghCount');
+  try {
+    const res = await fetch('https://github-contributions-api.jogruber.de/v4/Aaron90210?y=last');
+    const data = await res.json();
+    const total = data.total?.lastYear ?? data.total?.[new Date().getFullYear()];
+    el.textContent = typeof total === 'number' ? total.toLocaleString() : '—';
+  } catch { el.textContent = '—'; }
+})();
+</script>
+</body>
+</html>
