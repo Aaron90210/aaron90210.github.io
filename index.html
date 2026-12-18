@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Aaron Rumenera | AI Automation Engineer</title>
+<meta name="description" content="Aaron Rumenera is an AI automation engineer in Kigali, Rwanda. He builds workflows in n8n, Make and Zapier with LLM steps, APIs, webhooks and SQL. Projects, resume and an ask-me terminal.">
+<meta property="og:title" content="Aaron Rumenera | AI Automation Engineer">
+<meta property="og:description" content="Tested, documented automations in n8n, Make and Zapier. Browse the projects or ask the terminal.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#12151c">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%E2%9A%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --bg:#f6f7f9;--panel:#ffffff;--ink:#161b24;--muted:#5b6574;--line:#d8dce3;--accent:#d9560b;--accent-ink:#ffffff;--code:#eef0f4;--ok:#17803d;
+  --sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#12151c;--panel:#1a1f29;--ink:#e8eaee;--muted:#9aa3b2;--line:#2a3140;--accent:#f97316;--accent-ink:#12151c;--code:#0e1117;--ok:#4ade80;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#12151c;--panel:#1a1f29;--ink:#e8eaee;--muted:#9aa3b2;--line:#2a3140;--accent:#f97316;--accent-ink:#12151c;--code:#0e1117;--ok:#4ade80;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--sans)}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.logo{font:700 18px var(--mono);color:var(--ink);text-decoration:none}
+.logo i{color:var(--accent);font-style:normal}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+nav a{color:var(--muted);text-decoration:none;padding:7px 13px;border-radius:7px;font-size:15px}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--ink);background:var(--panel);box-shadow:inset 0 -2px 0 var(--accent)}
+#theme{background:none;border:1px solid var(--line);color:var(--muted);border-radius:7px;padding:6px 11px;font:14px var(--sans);cursor:pointer}
+main{padding:38px 0 30px;min-height:70vh}
+[hidden]{display:none!important}
+h1{font:800 clamp(38px,7vw,60px)/1.05 var(--sans);margin:0 0 6px;letter-spacing:-.02em}
+.role{font:600 clamp(18px,3vw,23px) var(--mono);color:var(--accent);margin:0 0 18px}
+.lead{max-width:44em;color:var(--muted);font-size:18px;margin:0 0 18px}
+.meta{color:var(--muted);margin:0 0 20px}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:34px}
+.btn{display:inline-block;padding:10px 18px;border-radius:8px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-weight:600;background:var(--panel);cursor:pointer;font-size:15px}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+h2{font:700 26px/1.2 var(--sans);margin:0 0 18px}
+h3{font:700 18px/1.3 var(--sans);margin:0 0 4px}
+.sec{margin-top:44px}
+p{margin:0 0 12px;max-width:46em}
+/* terminal */
+.term{background:var(--code);border:1px solid var(--line);border-radius:12px;overflow:hidden;font-family:var(--mono);font-size:14px}
+.bar{display:flex;align-items:center;gap:7px;padding:10px 14px;border-bottom:1px solid var(--line);color:var(--muted);font-size:13px}
+.bar span{width:11px;height:11px;border-radius:50%;background:var(--line)}
+.bar b{margin-left:8px;font-weight:500}
+#out{height:300px;overflow:auto;padding:14px;line-height:1.55}
+.ln{white-space:pre-wrap;word-break:break-word;margin:0 0 6px}
+.ln.u{color:var(--accent)}.ln.ai{color:var(--ink)}.ln.err{color:var(--muted);font-style:italic}.ln.sys{color:var(--muted)}
+.ask{display:flex;gap:8px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}
+.ask label{color:var(--accent)}
+#inp{flex:1;min-width:0;background:none;border:0;color:var(--ink);font:inherit;outline:0}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 0}
+.chip{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:5px 13px;font:13px var(--sans);cursor:pointer}
+.chip:hover{color:var(--ink);border-color:var(--accent)}
+/* stack and cards */
+.stack{display:flex;flex-wrap:wrap;gap:9px;padding:0;margin:0;list-style:none}
+.stack li{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:7px 14px;font-size:14.5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px}
+.card.wide{grid-column:1/-1}
+.tag{font:13px var(--mono);color:var(--muted);margin:0 0 10px}
+.res{color:var(--ok);font-weight:600}
+.plist{display:grid;gap:14px}
+details.card{padding:0}
+details.card summary{cursor:pointer;padding:18px 20px;list-style:none}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary::after{content:"+";float:right;color:var(--accent);font:700 22px/1 var(--mono)}
+details.card[open] summary::after{content:"–"}
+details.card summary h3{margin:0 0 2px}details.card summary .tag{margin:0}
+.body{padding:4px 20px 20px;border-top:1px solid var(--line)}
+.body h4{font:700 14px var(--sans);margin:18px 0 6px;color:var(--muted)}
+ol.l{margin:0;padding-left:20px}ol.l li{margin-bottom:5px}
+pre{background:var(--code);border:1px solid var(--line);border-radius:8px;padding:14px;overflow:auto;font:13px/1.6 var(--mono);margin:12px 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;font:13px var(--mono)}
+.flow span{border:1px solid var(--line);border-radius:6px;padding:5px 10px;background:var(--code)}
+.flow em{color:var(--accent);font-style:normal}
+.links{display:flex;gap:16px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+ul.l{margin:0;padding-left:19px}ul.l li{margin-bottom:6px}
+.job{margin-bottom:20px}.job small{color:var(--muted);display:block}
+footer{border-top:1px solid var(--line);padding:22px 0 40px;color:var(--muted);font-size:14px}
+@media(max-width:700px){.two{grid-template-columns:1fr;gap:6px}#out{height:260px}}
+@media print{header.top,#term-wrap,footer,.btns{display:none}:root{--bg:#fff;--ink:#000;--muted:#333;--line:#bbb;--panel:#fff;--code:#f3f3f3;--accent:#a63d00}main{min-height:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <a class="logo" href="#home">aaron<i>.</i>dev</a>
+  <nav aria-label="Pages">
+    <a href="#home" data-v="home">Home</a><a href="#projects" data-v="projects">Projects</a><a href="#resume" data-v="resume">Resume</a><a href="#about" data-v="about">About</a><a href="#contact" data-v="contact">Contact</a>
+  </nav>
+  <button id="theme" type="button">Light mode</button>
+</header>
+
+<main>
+<!-- HOME -->
+<section id="v-home">
+  <h1>Aaron Rumenera</h1>
+  <p class="role">AI Automation Engineer</p>
+  <p class="lead">I build workflows that connect forms, inboxes, databases and AI models, so repetitive work runs on its own and a person only steps in when it matters. I work in n8n, Make and Zapier, with webhooks, APIs and SQL underneath.</p>
+  <p class="meta">Kigali, Rwanda · open to full-time remote roles</p>
+  <div class="btns">
+    <a class="btn p" href="#projects">See my projects</a>
+    <a class="btn" href="https://github.com/Aaron90210">GitHub</a>
+    <a class="btn" href="https://www.linkedin.com/in/aaron-rumenera-2b5a401aa">LinkedIn</a>
+    <a class="btn" href="https://app.notion.com/p/AUTOMATIONS-422078c50b998033a0dce8735addcba6?source=copy_link">Notion portfolio</a>
+  </div>
+
+  <div id="term-wrap">
+    <h2>Terminal</h2>
+    <div class="term">
+      <div class="bar"><span></span><span></span><span></span><b>ask-aaron</b></div>
+      <div id="out" aria-live="polite"></div>
+      <form class="ask" id="f"><label for="inp">$</label><input id="inp" maxlength="200" autocomplete="off" spellcheck="false" placeholder="Ask anything about Aaron, or type help"></form>
+    </div>
+    <div class="chips">
+      <button class="chip" type="button">What has Aaron built?</button>
+      <button class="chip" type="button">Which tools does he use?</button>
+      <button class="chip" type="button">How did he test the lead router?</button>
+      <button class="chip" type="button">What kind of role is he looking for?</button>
+    </div>
+  </div>
+
+  <div class="sec">
+    <h2>Tech stack</h2>
+    <ul class="stack">
+      <li>n8n (self-hosted, Docker)</li><li>Make</li><li>Zapier</li><li>Webhooks</li><li>REST APIs</li><li>JSON</li><li>SQL</li><li>Supabase</li><li>Retrieval (RAG)</li><li>LLM prompting</li><li>Google Sheets API</li><li>Gmail API</li><li>Slack API</li><li>Git and GitHub</li>
+    </ul>
+  </div>
+</section>
+
+<!-- PROJECTS -->
+<section id="v-projects" hidden>
+  <h2>Projects</h2>
+  <p>Five automations in one <a href="https://github.com/Aaron90210/automation-portfolio">public repository</a>. Open a project to read the problem, the flow, a sample, the test results and the limits.</p>
+  <div class="plist">
+<details class="card" open><summary><h3>AI Lead Qualifier and Router</h3><p class="tag">n8n · Gemini · Google Sheets · Slack · Gmail</p></summary><div class="body"><h4>The problem</h4><p>Sales teams lose hours reading inbound forms to find the real buyers. This workflow scores every lead, sends hot ones to Slack straight away and logs the rest.</p><h4>How it works</h4><ol class="l"><li>A lead fills out an n8n form.</li><li>An LLM judges the budget and the message.</li><li>It answers in strict JSON: fit (High or Low), reason and next step.</li><li>An IF node routes the lead by fit.</li><li>High fit: Slack alert and a Google Sheet row.</li><li>Low fit: a Gmail draft and a Google Sheet row.</li></ol><h4>Sample</h4><pre>// input
+{ "Name": "Jane Doe", "Budget": "5000", "Message": "I need this ASAP" }
+
+// output
+{ "fit": "High", "reason": "Budget is above threshold.", "next_step": "Call immediately" }</pre><h4>Test results</h4><p class="res">Tested with a script that pushed 20 mock leads through. 18 were classified correctly (90%). Both misses had conflicting signals, such as a high budget with a spam-style message. Slack alerts and Sheet logging worked on every run.</p><h4>Limits and next steps</h4><p>The model sometimes breaks the JSON format when the prompt is vague. Next step: a fallback that catches invalid JSON.</p><div class="links"><a href="https://github.com/Aaron90210/automation-portfolio/tree/main/01-lead-router">Code and README</a><a href="https://youtu.be/0y7680e2vbo">Demo video</a></div></div></details>
+<details class="card"><summary><h3>AI Inbox Triage and Draft Assistant</h3><p class="tag">n8n · Gemini · Gmail · Google Sheets · Slack</p></summary><div class="body"><h4>The problem</h4><p>Support teams drown in repetitive email and struggle to spot the urgent ones. This workflow sorts each email, drafts a reply from written policies and flags urgent issues at once.</p><h4>How it works</h4><ol class="l"><li>A new email arrives in the test inbox.</li><li>An LLM labels it Billing, Bug, How-To or Other and rates its urgency.</li><li>It drafts a reply that follows a strict policy (billing replies never promise a refund, for example).</li><li>Gmail saves the reply as a draft. Nothing is sent automatically.</li><li>The email and the draft are logged to a Google Sheet.</li><li>High urgency triggers a Slack alert.</li><li>A separate error-handler workflow alerts the team if a run fails.</li></ol><h4>Sample</h4><pre>// input: "I was charged twice this month. Refund me now."
+{
+  "category": "Billing",
+  "urgency": "High",
+  "draft_reply": "Dear Customer, we apologize for the inconvenience. Our billing team will review this and get back to you within 24 hours."
+}</pre><h4>Test results</h4><p class="res">Stress-tested with 30 varied emails. 28 were categorized correctly (93%) with suitable drafts. Sheet logging captured every email, and the Slack alert fired for every high-urgency ticket.</p><div class="links"><a href="https://github.com/Aaron90210/automation-portfolio/tree/main/02-inbox-triage">Code and README</a><a href="https://youtu.be/keK1R2HhaK8">Demo video</a></div></div></details>
+<details class="card"><summary><h3>Weekly KPI Report Generator</h3><p class="tag">n8n · Supabase · Gemini · Gmail · Slack</p></summary><div class="body"><h4>The problem</h4><p>Compiling weekly sales numbers and writing the summary by hand is slow and easy to get wrong. This workflow pulls the data, works out the week-over-week change, adds a short AI commentary and delivers the report.</p><h4>How it works</h4><ol class="l"><li>A schedule trigger runs every Friday at 5 PM.</li><li>n8n fetches the order data from Supabase.</li><li>A Code node calculates total revenue, this week and last week.</li><li>An LLM writes a short, professional commentary on those numbers.</li><li>A second Code node formats the report with commas and currency symbols, so the model never touches the math.</li><li>The report goes out by email and to a Slack channel.</li></ol><h4>Sample</h4><pre>-- check run directly in the Supabase SQL editor
+select sum(amount) as total_revenue from orders;
+-- returns 59316</pre><h4>Test results</h4><p class="res">I checked the output by running the raw SQL in Supabase. The Code node’s numbers matched the database exactly, and the commentary reflected the week-over-week change correctly.</p><h4>Limits and next steps</h4><p>The date logic is fixed to the last 7 days against the 7 before. Next step: a date-range parameter so a report can cover any period, such as month over month.</p><div class="links"><a href="https://github.com/Aaron90210/automation-portfolio/tree/main/03-weekly-kpi">Code and README</a><a href="https://youtu.be/r5RPGLvCImY">Demo video</a></div></div></details>
+<details class="card"><summary><h3>Knowledge-Base Support Agent</h3><p class="tag">n8n · Supabase vector store · Gemini · RAG</p></summary><div class="body"><h4>The problem</h4><p>Support teams answer the same questions all day, and chatbots tend to invent answers when they don’t know. This agent answers only from the company’s own FAQ and hands unknown questions to a person.</p><h4>How it works</h4><ol class="l"><li>A separate ingestion workflow loads FAQ rows from a Google Sheet, embeds them with Gemini and stores them in Supabase.</li><li>A user sends a chat message.</li><li>The agent searches the vector store for a semantic match.</li><li>On a match, it replies using only the retrieved text.</li><li>With no match, it says it will escalate to a human and the question is logged to a Google Sheet.</li></ol><h4>Sample</h4><pre>Q: "Do you offer a free trial?"
+A: "Yes, all new users get a 14-day free trial of the Pro Plan. No credit card is required to start."
+
+Q: "What is your CEO's name?"
+A: "I don't have that information right now. Let me escalate this to a human agent."</pre><h4>Test results</h4><p class="res">Tested with 10 questions: 5 from the FAQ and 5 outside it. All 5 in-scope questions were answered without made-up details, and all 5 out-of-scope questions were escalated.</p><div class="links"><a href="https://github.com/Aaron90210/automation-portfolio/tree/main/04-kb-agent">Code and README</a><a href="https://youtu.be/-v0kywX_0Fo">Demo video</a></div></div></details>
+<details class="card"><summary><h3>Client Onboarding Automation</h3><p class="tag">Make · Zapier · Tally · Google Workspace</p></summary><div class="body"><h4>The problem</h4><p>Onboarding a new client by hand (folders, welcome email, team alert) is slow and error-prone. This workflow does all of it from one form submission.</p><h4>How it works</h4><ol class="l"><li>A client fills out a Tally form.</li><li>Make catches the submission.</li><li>A Google Drive folder is created for the client.</li><li>A personalized welcome document is generated from a template inside it.</li><li>A welcome email goes to the client.</li><li>A Slack message tells the team to assign an onboarding specialist.</li></ol><h4>Sample</h4><pre>input:  Name: Jane Doe, Company: Acme
+output: Drive folder "Onboarding - Acme", personalized Google Doc,
+        welcome email sent, Slack alert posted</pre><h4>Test results</h4><p class="res">Tested end to end with 3 different submissions. The folder, document, email and Slack alert were created every time, with no data-mapping errors.</p><h4>Limits and next steps</h4><p>The Google Docs template relies on exact tag matching, so it breaks easily if someone edits it. Next step: a PDF generator such as PDFMonkey for more control over the output.</p><h4>Make vs Zapier</h4><p>I rebuilt the trigger and folder creation in Zapier to compare. Make is better for complex, multi-step flows: the visual canvas shows the data flow, and custom text replacement in the document was essential here. Zapier is simpler and better for linear automations, but it lacked the formatting control the Google Docs step needed.</p><div class="links"><a href="https://github.com/Aaron90210/automation-portfolio/tree/main/05-onboarding">Code and README</a></div></div></details>
+  </div>
+</section>
+
+<!-- RESUME -->
+<section id="v-resume" hidden>
+  <h2>Resume</h2>
+  <p class="meta">aaronrumenera07@gmail.com · linkedin.com/in/aaron-rumenera-2b5a401aa · github.com/Aaron90210</p>
+  <p><b>AI Automation Engineer (no-code and low-code): n8n, Make, Zapier.</b> I build automations that are tested, documented and kept under human control where it counts. Six years of customer-facing and support work means I know which processes are worth automating and where they break.</p>
+  <div class="two sec">
+    <div>
+      <div class="job"><h3>Projects</h3>
+        <ul class="l">
+          <li>Lead Qualifier and Router: LLM scoring to strict JSON, routed to Slack and Sheets. 18 of 20 mock leads correct.</li>
+          <li>Inbox Triage: classifies emails, drafts replies for human review, flags urgent ones. 28 of 30 correct.</li>
+          <li>Weekly KPI Report: Code node maths, LLM commentary, checked against SQL in Supabase.</li>
+          <li>Knowledge-Base Agent: answers only from FAQ data in a vector store and escalates the rest. 10 of 10 test questions handled correctly.</li>
+          <li>Client Onboarding: Tally, Make, Drive, Docs, Gmail and Slack, plus a Make vs Zapier comparison. 3 of 3 end-to-end runs clean.</li>
+        </ul>
+      </div>
+      <div class="job"><h3>Customer and technical support specialist</h3><small>About six years</small>
+        <ul class="l"><li>Resolved customer issues and explained technical steps in plain language.</li><li>Also worked in data collection and teaching.</li></ul>
+      </div>
+    </div>
+    <div>
+      <div class="job"><h3>Skills</h3><p>n8n, Make, Zapier, webhooks, REST APIs, JSON, SQL (Supabase), retrieval, prompt design, Google Sheets, Gmail, Slack, Docker, Git, technical documentation</p></div>
+      <div class="job"><h3>Certifications</h3>
+        <ul class="l"><li>n8n 101 and 102</li><li>Make and Zapier training badges</li><li>EF SET English: 76/100 (C2)</li></ul>
+      </div>
+      <div class="job"><h3>Education</h3><p>A1 in Marketing, Mount Kenya University (2021)</p></div>
+      <div class="job"><h3>Languages</h3><p>English, French, Kinyarwanda, Kirundi</p></div>
+    </div>
+  </div>
+  <p class="meta">To save this page as a PDF, use the Export option while on this tab.</p>
+</section>
+
+<!-- ABOUT -->
+<section id="v-about" hidden>
+  <h2>About</h2>
+  <p>I spent about six years working directly with customers, and the same things kept eating people’s time: sorting messages, copying details between tools, chasing the same answers. I wanted to be the person who builds the fix, so I spent a full-time 40-day sprint learning automation properly.</p>
+  <p>I run n8n myself in Docker, build in Make and Zapier as well, and I test what I ship. For the lead router I wrote a script to push 20 mock leads through it and counted what came out right and what didn’t. The README says where it fails, not only where it works.</p>
+  <p>My rule with AI steps: the model sorts, drafts and answers, and the numbers come from a database. When something is unclear or risky, the workflow hands it to a person.</p>
+  <p>I’m looking for a full-time remote role building and maintaining automations for a team.</p>
+</section>
+
+<!-- CONTACT -->
+<section id="v-contact" hidden>
+  <h2>Contact</h2>
+  <p>I’m looking for a full-time remote role building and maintaining automations. The quickest way to see how I work is the code: every project has a README, test results and, apart from onboarding, a demo video.</p>
+  <div class="btns">
+    <a class="btn p" href="mailto:aaronrumenera07@gmail.com">aaronrumenera07@gmail.com</a>
+    <a class="btn" href="https://www.linkedin.com/in/aaron-rumenera-2b5a401aa">LinkedIn</a>
+    <a class="btn" href="https://github.com/Aaron90210">GitHub</a>
+    <a class="btn" href="https://app.notion.com/p/AUTOMATIONS-422078c50b998033a0dce8735addcba6?source=copy_link">Notion portfolio</a>
+  </div>
+  <p>You can also ask the terminal on the home page anything about my work.</p>
+</section>
+</main>
+
+<footer>© 2026 Aaron Rumenera · Kigali, Rwanda</footer>
+</div>
+
+<script>
+(function(){
+  var views=['home','projects','resume','about','contact'];
+  function show(){
+    var v=location.hash.slice(1); if(views.indexOf(v)<0) v='home';
+    views.forEach(function(n){document.getElementById('v-'+n).hidden=(n!==v)});
+    document.querySelectorAll('nav a').forEach(function(a){
+      if(a.dataset.v===v) a.setAttribute('aria-current','page'); else a.removeAttribute('aria-current');
+    });
+    window.scrollTo(0,0);
+  }
+  addEventListener('hashchange',show); show();
+
+  var tb=document.getElementById('theme');
+  tb.addEventListener('click',function(){
+    var r=document.documentElement, d=r.dataset.theme==='dark';
+    r.dataset.theme=d?'light':'dark'; tb.textContent=d?'Dark mode':'Light mode';
+  });
+
+  /* ---- terminal ---- */
+  var out=document.getElementById('out'), inp=document.getElementById('inp'), form=document.getElementById('f');
+
+  function line(t,c){var d=document.createElement('div');d.className='ln '+(c||'');d.textContent=t;out.appendChild(d);out.scrollTop=out.scrollHeight;return d}
+  var CMD={
+    help:"Commands: about, projects, skills, contact, github, clear\nOr just type a question, for example: which projects use SQL?",
+    about:"Aaron Rumenera, AI automation engineer in Kigali. Builds n8n, Make and Zapier workflows with LLM steps, APIs and SQL. Open to full-time remote roles.",
+    projects:"1 Lead Qualifier and Router (n8n, 18 of 20 on a test set)\n2 Inbox Triage (n8n, 28 of 30)\n3 Weekly KPI Report (n8n, Supabase)\n4 Knowledge-Base Agent (n8n, RAG)\n5 Client Onboarding (Make, Zapier)",
+    skills:"n8n, Make, Zapier, webhooks, REST APIs, JSON, SQL, Supabase, RAG, prompt design, Google Sheets, Gmail, Slack, Docker, Git",
+    contact:"aaronrumenera07@gmail.com\nlinkedin.com/in/aaron-rumenera-2b5a401aa\ngithub.com/Aaron90210",
+    github:"github.com/Aaron90210/automation-portfolio"
+  };
+  line("Aaron Rumenera · AI automation. Type help, or ask a question.",'sys');
+
+  var ENDPOINT=""; /* paste your Cloudflare Worker URL between the quotes */
+  var busy=false;
+  var KB=[
+   {k:["project","built","build","portfolio"],a:"Five automations: Lead Qualifier and Router, Inbox Triage, Weekly KPI Report, Knowledge-Base Agent and Client Onboarding. Open the Projects tab for the problem, flow, sample and test results of each."},
+   {k:["contact","email","reach","linkedin","github","notion","hire","talk"],a:"Email: aaronrumenera07@gmail.com\nLinkedIn: linkedin.com/in/aaron-rumenera-2b5a401aa\nGitHub: github.com/Aaron90210"},
+   {k:["lead","qualif","router"],a:"The Lead Qualifier and Router (n8n, Gemini, Sheets, Slack, Gmail) scores form leads as strict JSON, sends High fit to Slack plus a Sheet row, and Low fit to a Gmail draft plus a Sheet row. Tested on 20 mock leads: 18 correct."},
+   {k:["inbox","triage","draft","urgent"],a:"The Inbox Triage assistant labels support emails (Billing, Bug, How-To, Other), rates urgency and saves a reply draft for human review. It never sends on its own. Tested on 30 emails: 28 categorized correctly."},
+   {k:["kpi","report","weekly","supabase","sql","revenue"],a:"The Weekly KPI Report runs Fridays at 5 PM. A Code node works out the revenue numbers from Supabase, an LLM writes only the commentary, and the figures matched direct SQL checks exactly."},
+   {k:["knowledge","rag","faq","agent","vector","chatbot","hallucinat"],a:"The Knowledge-Base Support Agent answers only from FAQ data in a Supabase vector store and escalates anything it can’t answer. Tested on 10 questions (5 in the FAQ, 5 outside): all handled correctly."},
+   {k:["onboard","make","zapier","tally","client"],a:"Client Onboarding (Make, Tally, Google Workspace): one form creates a Drive folder, a personalized welcome document, a welcome email and a Slack alert. 3 of 3 end-to-end tests were clean. The trigger and folder step were also rebuilt in Zapier to compare the tools."},
+   {k:["tool","stack","skill","tech","n8n","docker","api","webhook","gemini"],a:"n8n (self-hosted in Docker), Make, Zapier, webhooks, REST APIs, JSON, SQL on Supabase, retrieval (RAG), LLM prompting, Google Sheets, Gmail and Slack."},
+   {k:["test","result","accura"],a:"Lead Router: 18 of 20 mock leads. Inbox Triage: 28 of 30 emails. KPI report: matched SQL exactly. Knowledge-Base Agent: all 10 test questions handled correctly. Onboarding: 3 of 3 runs clean."},
+   {k:["background","experience","years","support","teaching","career","before"],a:"About six years of customer-facing and technical support work, plus data collection and teaching, followed by a full-time 40-day automation sprint in 2026."},
+   {k:["certif","badge","degree","education","school","universit","study"],a:"n8n 101 and 102, Make and Zapier training badges, EF SET English 76/100 (C2), and an A1 in Marketing from Mount Kenya University (2021)."},
+   {k:["where","location","based","kigali","rwanda","remote","availab","looking","role","job"],a:"Aaron is based in Kigali, Rwanda and is looking for a full-time remote role building and maintaining automations."},
+   {k:["language","speak","french","kinyarwanda","kirundi"],a:"Aaron works in English, French, Kinyarwanda and Kirundi."}
+  ];
+  function local(q){
+    var t=q.toLowerCase(),best=null,bs=0;
+    KB.forEach(function(e){var c=0;e.k.forEach(function(w){if(t.indexOf(w)>-1)c++});if(c>bs){bs=c;best=e}});
+    return best?best.a:"I don’t have that in my notes. Email aaronrumenera07@gmail.com, or type help to see what I can answer.";
+  }
+  async function ask(q){
+    var d=line("thinking…",'ai');
+    if(ENDPOINT){
+      try{
+        var ctl=new AbortController(),tm=setTimeout(function(){ctl.abort()},15000);
+        var r=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q}),signal:ctl.signal});
+        clearTimeout(tm);
+        if(r.ok){var j=await r.json();if(j&&j.answer){d.textContent=j.answer;out.scrollTop=out.scrollHeight;return}}
+      }catch(e){}
+    }
+    d.textContent=local(q);out.scrollTop=out.scrollHeight;
+  }
+  async function run(raw){
+    var q=raw.trim(); if(!q||busy) return;
+    line("$ "+q,'u'); var k=q.toLowerCase();
+    if(k==='clear'){out.textContent='';return}
+    if(CMD[k]){line(CMD[k],'ai');return}
+    busy=true; await ask(q); busy=false; inp.focus();
+  }
+  form.addEventListener('submit',function(e){e.preventDefault();var v=inp.value;inp.value='';run(v)});
+  document.querySelectorAll('.chip').forEach(function(b){b.addEventListener('click',function(){run(b.textContent)})});
+  addEventListener('keydown',function(e){
+    if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();location.hash='#home';setTimeout(function(){inp.focus()},30)}
+  });
+})();
+</script>
+</body>
+</html>
