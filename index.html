@@ -1,38 +1,857 @@
-# Aaron Rumenera
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aaron Rumenera — Automation Systems Engineer</title>
+<meta name="description" content="Aaron Rumenera builds production automation systems in Kigali, Rwanda. n8n, Make, Python, Node, SQL. Shipped lead qualifiers, inbox triage, KPI reports — and ready to build yours." />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a120e; --bg-2:#0f1a14; --card:#132019; --card-2:#182a21;
+    --line:#1e3328; --line-2:#2a4a3a;
+    --text:#e8f0ea; --dim:#8fa89a; --mute:#5a7266;
+    --lime:#b8ff5c; --lime-g:rgba(184,255,92,.12);
+    --coral:#ff6b5a; --coral-g:rgba(255,107,90,.12);
+    --display:'Space Grotesk',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+    --body:'Inter',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:var(--body); font-size:16px; line-height:1.65;
+    -webkit-font-smoothing:antialiased; overflow-x:hidden;
+  }
+  body::before{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      radial-gradient(ellipse 70% 50% at 20% 0%, rgba(184,255,92,.06), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 100%, rgba(255,107,90,.04), transparent 60%);
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px; position:relative; z-index:1}
+  a{color:inherit; text-decoration:none}
+  ::selection{background:var(--lime); color:#0a120e}
 
-**AI Automation & Systems Engineer** · Kigali, Rwanda (UTC+2)
+  /* NAV / TABS */
+  nav{
+    position:sticky; top:0; z-index:100;
+    background:rgba(10,18,14,.88);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-inner{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:12px 28px; max-width:1120px; margin:0 auto; gap:16px;
+  }
+  .brand{font-family:var(--display); font-weight:700; font-size:15px; letter-spacing:-.02em; flex-shrink:0}
+  .brand b{color:var(--lime)}
+  .nav-links{
+    display:flex; gap:4px; font-family:var(--mono); font-size:11.5px;
+    overflow-x:auto; scrollbar-width:none;
+  }
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links button{
+    background:transparent; border:1px solid transparent; color:var(--dim);
+    padding:8px 13px; border-radius:6px; font-family:var(--mono); font-size:11.5px;
+    cursor:pointer; transition:all .15s; white-space:nowrap;
+  }
+  .nav-links button:hover{color:var(--text); background:var(--card)}
+  .nav-links button.active{color:var(--lime); border-color:var(--lime); background:var(--lime-g)}
 
-I build and run production automation systems that connect forms, inboxes, databases, and LLMs — turning manual coordination into deterministic pipelines. When the orchestration layer runs out of road, I drop into Python, Node, and SQL.
+  .panel{display:none; padding:64px 0 80px; border-top:1px solid var(--line)}
+  .panel.active{display:block; animation:fade .3s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
 
-🔗 **[aaron90210.github.io](https://aaron90210.github.io)** · ✉️ **aaronrumenera07@gmail.com** · 💼 **[LinkedIn](https://www.linkedin.com/in/aaron-rumenera-2b5a401aa)**
+  .sec-head{margin-bottom:32px}
+  .sec-tag{
+    font-family:var(--mono); font-size:11px; color:var(--lime);
+    letter-spacing:.14em; text-transform:uppercase; margin-bottom:12px;
+    display:flex; align-items:center; gap:12px;
+  }
+  .sec-tag::after{content:''; flex:1; height:1px; background:var(--line)}
+  h2{
+    font-family:var(--display); font-size:clamp(30px,4.5vw,46px);
+    font-weight:600; line-height:1.05; letter-spacing:-.02em; margin-bottom:10px;
+  }
+  h2 em{font-style:normal; color:var(--lime)}
+  .sec-sub{color:var(--dim); font-size:15px; max-width:680px}
 
-## Stack
+  /* HERO */
+  header.hero{padding:72px 0 32px}
+  .boot-line{
+    font-family:var(--mono); font-size:12px; color:var(--lime);
+    letter-spacing:.04em; margin-bottom:18px; min-height:1.5em;
+  }
+  .boot-line::after{content:'█'; color:var(--lime); animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+  h1{
+    font-family:var(--display); font-size:clamp(42px,7.5vw,80px);
+    font-weight:700; line-height:.95; letter-spacing:-.03em; margin-bottom:16px;
+  }
+  h1 em{font-style:normal; color:var(--lime)}
+  .role{font-family:var(--mono); font-size:13px; color:var(--dim); margin-bottom:28px}
+  .role b{color:var(--text); font-weight:600}
 
-![n8n](https://img.shields.io/badge/n8n-FF6D5A?style=for-the-badge&logo=n8n&logoColor=white)
-![Make](https://img.shields.io/badge/Make-6D00CC?style=for-the-badge&logo=make&logoColor=white)
-![Zapier](https://img.shields.io/badge/Zapier-FF4F00?style=for-the-badge&logo=zapier&logoColor=white)
-![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
-![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![Node.js](https://img.shields.io/badge/Node.js-339933?style=for-the-badge&logo=nodedotjs&logoColor=white)
-![PostgreSQL](https://img.shields.io/badge/PostgreSQL-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)
-![MySQL](https://img.shields.io/badge/MySQL-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white)
-![Airtable](https://img.shields.io/badge/Airtable-18BFFF?style=for-the-badge&logo=airtable&logoColor=white)
-![Cloudflare Workers](https://img.shields.io/badge/Cloudflare_Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-2496ED?style=for-the-badge&logo=docker&logoColor=white)
-![Git](https://img.shields.io/badge/Git-F05032?style=for-the-badge&logo=git&logoColor=white)
+  .hero-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:44px; align-items:start}
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr; gap:28px}}
 
-## What I do
+  .lede{
+    font-size:17px; color:var(--dim); line-height:1.7;
+    border-left:2px solid var(--lime); padding-left:20px;
+  }
+  .lede strong{color:var(--text); font-weight:600}
+  .lede em{color:var(--lime); font-style:normal; font-family:var(--display); font-weight:600}
 
-- **Lead Qualifier & Router** — forms/inbox → API enrichment → LLM scoring → CRM write → Slack routing (with retries + dead-letter queue)
-- **Inbox Triage** — Gmail → LLM classification → labels → urgent Slack escalation / drafted replies, low-confidence to human
-- **Weekly KPI Report** — cron → SQL metrics → LLM summary → Slack/email
-- **Knowledge Base Agent** — docs → embed → retrieve → grounded answers with citations
-- **Client Onboarding** — signed contract → accounts → sequenced emails → tasks → kickoff
+  .meta-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px}
+  .meta-pill{
+    font-family:var(--mono); font-size:11px; color:var(--dim);
+    padding:6px 11px; border:1px solid var(--line); border-radius:100px;
+    background:var(--bg-2);
+  }
+  .meta-pill b{color:var(--lime); font-weight:500}
 
-## Links
+  .cta-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:26px}
+  .btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:12px 20px; border-radius:8px;
+    font-family:var(--mono); font-size:12.5px; font-weight:600;
+    transition:transform .15s, background .15s, border-color .15s;
+    cursor:pointer; border:1px solid transparent;
+  }
+  .btn-primary{background:var(--lime); color:#0a120e}
+  .btn-primary:hover{background:#c8ff7a; transform:translateY(-1px)}
+  .btn-ghost{border-color:var(--line-2); color:var(--text); background:var(--bg-2)}
+  .btn-ghost:hover{border-color:var(--lime); color:var(--lime)}
 
-- 🌐 Portfolio: [aaron90210.github.io](https://aaron90210.github.io)
-- 💼 LinkedIn: [linkedin.com/in/aaron-rumenera-2b5a401aa](https://www.linkedin.com/in/aaron-rumenera-2b5a401aa)
-- 📦 Automation portfolio repo: [Aaron90210/automation-portfolio](https://github.com/Aaron90210/automation-portfolio)
-- 📧 Email: aaronrumenera07@gmail.com
+  .trust-card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px}
+  .trust-card h4{
+    font-family:var(--mono); font-size:10.5px; color:var(--lime);
+    letter-spacing:.12em; text-transform:uppercase; margin-bottom:14px;
+  }
+  .trust-row{
+    display:flex; align-items:flex-start; gap:10px; padding:10px 0;
+    border-bottom:1px dashed var(--line); font-size:13px;
+  }
+  .trust-row:last-child{border-bottom:none}
+  .trust-row .ic{color:var(--lime); font-family:var(--mono); font-size:11px; margin-top:2px}
+  .trust-row .k{color:var(--text); font-weight:500}
+  .trust-row .v{color:var(--dim); font-size:12px}
+
+  /* OVA (assistant) */
+  .ova-head{display:flex; align-items:center; gap:14px; margin-bottom:8px}
+  .ova-avatar{
+    width:42px; height:42px; border-radius:50%;
+    background:radial-gradient(circle at 35% 35%, var(--lime), #3b8a2e);
+    display:flex; align-items:center; justify-content:center;
+    font-family:var(--display); font-weight:700; color:#0a120e; font-size:17px;
+    box-shadow:0 0 0 3px var(--lime-g);
+  }
+  .ova-name{font-family:var(--display); font-size:20px; font-weight:600}
+  .ova-role{font-family:var(--mono); font-size:11px; color:var(--lime)}
+
+  .terminal{
+    background:#050a07; border:1px solid var(--line-2); border-radius:14px; overflow:hidden;
+    box-shadow:0 30px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(184,255,92,.05);
+  }
+  .term-bar{
+    display:flex; align-items:center; gap:10px; padding:12px 16px;
+    background:#0a120e; border-bottom:1px solid var(--line);
+  }
+  .dot{width:11px; height:11px; border-radius:50%}
+  .dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+  .term-title{font-family:var(--mono); font-size:11.5px; color:var(--mute); margin-left:8px}
+  .term-title b{color:var(--lime); font-weight:500}
+  .term-body{
+    padding:20px; height:400px; overflow-y:auto;
+    font-family:var(--mono); font-size:13px; line-height:1.7;
+  }
+  .term-body::-webkit-scrollbar{width:8px}
+  .term-body::-webkit-scrollbar-thumb{background:var(--line-2); border-radius:4px}
+  .line{white-space:pre-wrap; word-break:break-word; margin-bottom:2px}
+  .line.user{color:var(--lime)}
+  .line.ai{color:var(--text)}
+  .line.sys{color:var(--mute); font-style:italic}
+  .line.hl{color:var(--coral)}
+  .term-input-row{
+    display:flex; align-items:center; gap:10px; padding:14px 20px;
+    border-top:1px solid var(--line); background:#070d09;
+  }
+  .term-prompt{font-family:var(--mono); font-size:13px; color:var(--lime)}
+  .term-input-row input{
+    flex:1; background:transparent; border:none; outline:none;
+    color:var(--text); font-family:var(--mono); font-size:13px;
+  }
+  .term-input-row input::placeholder{color:var(--mute)}
+  .cursor{display:inline-block; width:8px; height:15px; background:var(--lime); animation:blink 1s steps(2) infinite}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .chip{
+    font-family:var(--mono); font-size:11px; color:var(--dim);
+    padding:6px 12px; border:1px solid var(--line); border-radius:100px;
+    background:var(--bg-2); cursor:pointer; transition:all .15s;
+  }
+  .chip:hover{border-color:var(--lime); color:var(--lime)}
+
+  /* BUILD / FLIP CARDS */
+  .build-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px}
+  .flip-card{perspective:1000px; height:220px; cursor:pointer}
+  .flip-inner{
+    position:relative; width:100%; height:100%;
+    transition:transform .6s cubic-bezier(.4,0,.2,1); transform-style:preserve-3d;
+  }
+  .flip-card:hover .flip-inner{transform:rotateY(180deg)}
+  .flip-front,.flip-back{
+    position:absolute; inset:0; backface-visibility:hidden;
+    border-radius:14px; padding:22px; display:flex;
+    flex-direction:column; justify-content:center;
+  }
+  .flip-front{background:var(--card); border:1px solid var(--line)}
+  .flip-front .num{font-family:var(--mono); font-size:10.5px; color:var(--mute); margin-bottom:8px}
+  .flip-front h3{font-family:var(--display); font-size:20px; font-weight:600; line-height:1.2; margin-bottom:6px}
+  .flip-front h3 em{font-style:normal; color:var(--lime)}
+  .flip-front p{font-size:12.5px; color:var(--dim)}
+  .flip-back{background:var(--card-2); border:1px solid var(--lime); transform:rotateY(180deg)}
+  .flip-back .flow{font-family:var(--mono); font-size:11px; color:var(--dim); line-height:1.8; margin-bottom:10px}
+  .flip-back .flow b{color:var(--lime)}
+  .flip-back .out{
+    font-family:var(--mono); font-size:11px; color:var(--lime);
+    padding:7px 10px; background:var(--lime-g); border-radius:6px; border-left:2px solid var(--lime);
+  }
+
+  /* STACK */
+  .stack-cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px}
+  .stack-cat{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px}
+  .stack-cat h4{
+    font-family:var(--mono); font-size:10.5px; color:var(--lime);
+    letter-spacing:.12em; text-transform:uppercase; margin-bottom:12px;
+  }
+  .stack-tags{display:flex; flex-wrap:wrap; gap:6px}
+  .tag{
+    font-family:var(--mono); font-size:11px; padding:4px 9px; border-radius:5px;
+    background:var(--bg-2); color:var(--dim); border:1px solid var(--line);
+  }
+
+  /* PROJECTS */
+  .subhead{
+    font-family:var(--mono); font-size:11.5px; color:var(--lime);
+    letter-spacing:.1em; text-transform:uppercase; margin:28px 0 14px;
+    display:flex; align-items:center; gap:10px;
+  }
+  .subhead::after{content:''; flex:1; height:1px; background:var(--line)}
+  .proj-list{display:grid; gap:16px}
+  .proj-card{
+    background:var(--card); border:1px solid var(--line); border-radius:14px; padding:26px;
+    display:grid; grid-template-columns:1fr auto; gap:24px; transition:all .2s;
+  }
+  .proj-card:hover{border-color:var(--line-2); background:var(--card-2)}
+  @media(max-width:720px){.proj-card{grid-template-columns:1fr}}
+  .proj-num{font-family:var(--mono); font-size:10.5px; color:var(--mute); margin-bottom:8px}
+  .proj-card h3{font-family:var(--display); font-size:23px; font-weight:600; line-height:1.15; margin-bottom:10px}
+  .proj-card h3 em{font-style:normal; color:var(--lime)}
+  .proj-desc{color:var(--dim); font-size:13.5px; margin-bottom:14px; max-width:580px}
+  .proj-meta{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px}
+  .proj-meta .tag{color:var(--lime); border-color:var(--lime-g)}
+  .proj-outcome{
+    font-family:var(--mono); font-size:11.5px; color:var(--lime);
+    padding:8px 12px; background:var(--lime-g); border-radius:6px; border-left:2px solid var(--lime);
+  }
+  .proj-side{
+    display:flex; flex-direction:column; align-items:flex-end;
+    justify-content:space-between; gap:12px; font-family:var(--mono); font-size:11.5px;
+  }
+  .proj-year{color:var(--mute)}
+  .proj-link{color:var(--dim); transition:color .15s}
+  .proj-link:hover{color:var(--lime)}
+
+  /* GITHUB HELP */
+  .gh-guide{
+    background:var(--card); border:1px solid var(--line);
+    border-radius:14px; padding:24px; margin-bottom:20px;
+  }
+  .gh-guide h4{font-family:var(--display); font-size:18px; font-weight:600; margin-bottom:8px}
+  .gh-guide p{color:var(--dim); font-size:13.5px; margin-bottom:14px}
+  .gh-links{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px}
+  .gh-link-card{
+    background:var(--bg-2); border:1px solid var(--line); border-radius:10px;
+    padding:14px 16px; transition:all .15s; display:block;
+  }
+  .gh-link-card:hover{border-color:var(--lime)}
+  .gh-link-card .repo{font-family:var(--mono); font-size:12.5px; color:var(--lime); margin-bottom:4px}
+  .gh-link-card .desc{font-size:12.5px; color:var(--dim)}
+  .gh-link-card .cta{font-family:var(--mono); font-size:10.5px; color:var(--mute); margin-top:6px}
+
+  /* CONTACT */
+  .contact-box{
+    background:linear-gradient(135deg, var(--card) 0%, var(--bg-2) 100%);
+    border:1px solid var(--line-2); border-radius:16px; padding:40px;
+    position:relative; overflow:hidden;
+  }
+  .contact-box::before{
+    content:''; position:absolute; top:-60%; right:-20%; width:400px; height:400px;
+    background:radial-gradient(circle, var(--lime-g), transparent 70%); pointer-events:none;
+  }
+  .contact-box h3{font-family:var(--display); font-size:30px; font-weight:600; line-height:1.2; margin-bottom:14px; position:relative}
+  .contact-box h3 em{font-style:normal; color:var(--lime)}
+  .contact-box p{color:var(--dim); font-size:14.5px; max-width:620px; margin-bottom:24px; position:relative}
+  .contact-links{display:flex; flex-wrap:wrap; gap:10px; position:relative}
+  .email-display{
+    font-family:var(--mono); font-size:12px; color:var(--dim);
+    margin-top:14px; position:relative;
+  }
+  .email-display b{color:var(--lime)}
+
+  footer{
+    border-top:1px solid var(--line); padding:28px;
+    font-family:var(--mono); font-size:11px; color:var(--mute);
+    max-width:1120px; margin:0 auto;
+    display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px;
+  }
+  footer a{color:var(--dim)}
+  footer a:hover{color:var(--lime)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand">aaron<b>.dev</b></div>
+    <div class="nav-links" id="navLinks">
+      <button data-target="home" class="active">Home</button>
+      <button data-target="ova">Ova</button>
+      <button data-target="build">What I Build</button>
+      <button data-target="stack">Stack</button>
+      <button data-target="work">Projects</button>
+      <button data-target="github">GitHub</button>
+      <button data-target="contact">Contact</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="panel active" id="panel-home">
+  <header class="hero">
+    <div class="wrap">
+      <div class="boot-line" id="bootLine"></div>
+      <h1>Aaron <em>Rumenera</em></h1>
+      <div class="role"><b>Automation Systems Engineer</b> — I wire the tools you already run into infrastructure that operates itself.</div>
+
+      <div class="hero-grid" style="margin-top:36px">
+        <div>
+          <p class="lede">
+            I build and run <strong>production automation systems</strong> that sit between forms, inboxes, databases, and LLMs —
+            turning manual coordination into deterministic pipelines. When the orchestration layer runs out of road,
+            I drop into <em>Python, Node, and SQL</em> without hesitation. Most of my work is invisible by design:
+            webhooks fire, records sync, models classify, exceptions route to a human, and nobody has to
+            copy-paste a spreadsheet again.
+          </p>
+          <div class="meta-row">
+            <span class="meta-pill"><b>●</b> available for builds &amp; audits</span>
+            <span class="meta-pill">remote-first</span>
+            <span class="meta-pill">async-friendly</span>
+            <span class="meta-pill">English · Kinyarwanda</span>
+          </div>
+          <div class="cta-row">
+            <button class="btn btn-primary" onclick="openPanel('work')">See the work →</button>
+            <button class="btn btn-ghost" onclick="openPanel('ova')">Meet Ova</button>
+            <a class="btn btn-ghost" href="https://github.com/Aaron90210" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+
+        <div class="trust-card">
+          <h4>Can you trust Aaron with this?</h4>
+          <div class="trust-row"><span class="ic">✓</span><div><div class="k">Deterministic by default</div><div class="v">LLMs reason inside a step — they never control routing, retries, or data writes.</div></div></div>
+          <div class="trust-row"><span class="ic">✓</span><div><div class="k">Fallbacks on every path</div><div class="v">Retries, dead-letter queues, and human escalation instead of silent failures.</div></div></div>
+          <div class="trust-row"><span class="ic">✓</span><div><div class="k">You own everything</div><div class="v">Clean handover: workflow exports, env vars, README, runbook.</div></div></div>
+          <div class="trust-row"><span class="ic">✓</span><div><div class="k">Fixed-scope first</div><div class="v">A written scope + price before a single node is wired.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- OVA -->
+<div class="panel" id="panel-ova">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">01 / assistant</div>
+      <div class="ova-head">
+        <div class="ova-avatar">O</div>
+        <div>
+          <div class="ova-name">Ova</div>
+          <div class="ova-role">Aaron's virtual assistant</div>
+        </div>
+      </div>
+      <p class="sec-sub">Hi! I am Ova — ask me anything about Aaron's work. Type <code style="color:var(--lime);font-family:var(--mono);font-size:12px">help</code> for commands, or <code style="color:var(--lime);font-family:var(--mono);font-size:12px">play</code> for a quick game.</p>
+    </div>
+
+    <div class="terminal">
+      <div class="term-bar">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <div class="term-title">ova: <b>~/ask-ova</b> — ready</div>
+      </div>
+      <div class="term-body" id="termBody"></div>
+      <div class="term-input-row">
+        <span class="term-prompt">→</span>
+        <input id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="ask Ova anything about Aaron's work..." />
+        <span class="cursor"></span>
+      </div>
+    </div>
+
+    <div class="chips" id="termChips">
+      <button class="chip" data-q="what can Aaron build">what can Aaron build</button>
+      <button class="chip" data-q="can I trust Aaron">can I trust Aaron</button>
+      <button class="chip" data-q="what are Aaron's rates">rates</button>
+      <button class="chip" data-q="how long does a build take">timeline</button>
+      <button class="chip" data-q="what tools does Aaron use">tools</button>
+      <button class="chip" data-q="how do I contact Aaron">contact</button>
+      <button class="chip" data-q="what projects has Aaron shipped">projects</button>
+      <button class="chip" data-q="what happens after the build">handover</button>
+      <button class="chip" data-q="play">play</button>
+    </div>
+  </div>
+</div>
+
+<!-- WHAT I BUILD -->
+<div class="panel" id="panel-build">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">02 / capabilities</div>
+      <h2>What I can <em>build</em></h2>
+      <p class="sec-sub">Hover any card to see the trigger → flow → outcome. Five production automation types I've built — and more in the Projects tab.</p>
+    </div>
+
+    <div class="build-grid">
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><div class="num">01 — lead ops</div><h3>Lead <em>Qualifier</em> &amp; Router</h3><p>Form or inbox → enrich → score → CRM → Slack.</p></div>
+        <div class="flip-back"><div class="flow"><b>trigger:</b> form submit / new email<br><b>flow:</b> API enrich → LLM score → validate → CRM write → Slack route<br><b>fallback:</b> retry + dead-letter channel</div><div class="out">→ zero dropped leads · instant routing</div></div>
+      </div></div>
+
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><div class="num">02 — inbox</div><h3>Inbox <em>Triage</em></h3><p>Classify, label, escalate urgent, draft routine.</p></div>
+        <div class="flip-back"><div class="flow"><b>trigger:</b> new Gmail message<br><b>flow:</b> LLM classify → confidence check → label → Slack escalate / draft reply<br><b>fallback:</b> low-confidence → human queue</div><div class="out">→ response time: days → minutes</div></div>
+      </div></div>
+
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><div class="num">03 — reporting</div><h3>Weekly <em>KPI Report</em></h3><p>Pull, compute, format, post every Monday.</p></div>
+        <div class="flip-back"><div class="flow"><b>trigger:</b> cron — Monday 08:00<br><b>flow:</b> SQL query → metrics compute → LLM summary → Slack / email<br><b>fallback:</b> empty-data alert to owner</div><div class="out">→ no more manual report assembly</div></div>
+      </div></div>
+
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><div class="num">04 — rag</div><h3>Knowledge <em>Base Agent</em></h3><p>Docs → embed → retrieve → answer with citations.</p></div>
+        <div class="flip-back"><div class="flow"><b>trigger:</b> user question<br><b>flow:</b> embed query → vector search → LLM answer + cite sources<br><b>fallback:</b> "not sure" + suggest human contact</div><div class="out">→ answers grounded in your own docs</div></div>
+      </div></div>
+
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><div class="num">05 — onboarding</div><h3>Client <em>Onboarding</em></h3><p>Contract → accounts → emails → tasks → kickoff.</p></div>
+        <div class="flip-back"><div class="flow"><b>trigger:</b> contract signed<br><b>flow:</b> provision accounts → sequence emails → create project + tasks → schedule kickoff → notify channel<br><b>fallback:</b> missing info → pause + alert</div><div class="out">→ every client gets the same clean start</div></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- STACK -->
+<div class="panel" id="panel-stack">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">03 / stack</div>
+      <h2>Tools I <em>reach for</em></h2>
+      <p class="sec-sub">Orchestration layers first; code when the logic needs to live somewhere durable.</p>
+    </div>
+    <div class="stack-cols">
+      <div class="stack-cat"><h4>Orchestration</h4><div class="stack-tags"><span class="tag">n8n</span><span class="tag">Make</span><span class="tag">Zapier</span><span class="tag">Cloudflare Workers</span></div></div>
+      <div class="stack-cat"><h4>Code</h4><div class="stack-tags"><span class="tag">Python</span><span class="tag">JavaScript</span><span class="tag">Node.js</span><span class="tag">Google Apps Script</span></div></div>
+      <div class="stack-cat"><h4>Data</h4><div class="stack-tags"><span class="tag">PostgreSQL</span><span class="tag">MySQL</span><span class="tag">SQL</span><span class="tag">Airtable</span><span class="tag">Supabase</span></div></div>
+      <div class="stack-cat"><h4>Integration</h4><div class="stack-tags"><span class="tag">REST APIs</span><span class="tag">JSON</span><span class="tag">Webhooks</span><span class="tag">Notion API</span><span class="tag">Slack API</span><span class="tag">Gmail API</span><span class="tag">Google Sheets API</span></div></div>
+      <div class="stack-cat"><h4>AI / Retrieval</h4><div class="stack-tags"><span class="tag">LLM prompting</span><span class="tag">Retrieval (RAG)</span></div></div>
+      <div class="stack-cat"><h4>Ops</h4><div class="stack-tags"><span class="tag">Docker</span><span class="tag">Git</span><span class="tag">GitHub</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<div class="panel" id="panel-work">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">04 / work</div>
+      <h2>Shipped <em>&amp; ready to build</em></h2>
+      <p class="sec-sub">First: systems Aaron has already shipped. Then: automations he can build for you next.</p>
+    </div>
+
+    <div class="subhead">Shipped — already in production</div>
+    <div class="proj-list">
+      <article class="proj-card">
+        <div>
+          <div class="proj-num">01 — lead operations</div>
+          <h3>Lead intake → <em>CRM</em> → Slack</h3>
+          <p class="proj-desc">Form submissions enriched via APIs, deduplicated, written to Airtable, then routed to the right Slack channel by territory and deal size. Failures retry with backoff and land in a dead-letter channel.</p>
+          <div class="proj-meta"><span class="tag">n8n</span><span class="tag">Webhooks</span><span class="tag">Airtable</span><span class="tag">Slack API</span></div>
+          <div class="proj-outcome">→ replaced manual intake; zero dropped leads in 3 months</div>
+        </div>
+        <div class="proj-side"><div class="proj-year">2025</div><a class="proj-link" href="https://github.com/Aaron90210/automation-portfolio" target="_blank" rel="noopener noreferrer">view ↗</a></div>
+      </article>
+
+      <article class="proj-card">
+        <div>
+          <div class="proj-num">02 — inbox triage</div>
+          <h3>Inbox triage with <em>AI classification</em></h3>
+          <p class="proj-desc">Incoming email classified by an LLM, labelled in Gmail, escalated to Slack when urgent, drafted for review when routine. Low-confidence predictions route to a human instead of guessing.</p>
+          <div class="proj-meta"><span class="tag">Make</span><span class="tag">Gmail API</span><span class="tag">LLM classification</span></div>
+          <div class="proj-outcome">→ response time down from days to minutes for urgent threads</div>
+        </div>
+        <div class="proj-side"><div class="proj-year">2025</div><a class="proj-link" href="https://github.com/Aaron90210/automation-portfolio" target="_blank" rel="noopener noreferrer">view ↗</a></div>
+      </article>
+
+      <article class="proj-card">
+        <div>
+          <div class="proj-num">03 — portfolio assistant</div>
+          <h3>Ova — <em>this site's AI assistant</em></h3>
+          <p class="proj-desc">A serverless Cloudflare Worker holds Aaron's context and proxies to Gemini. If the model fails or quota runs out, it degrades to a deterministic FAQ matcher so Ova is never dead. Single static HTML on GitHub Pages.</p>
+          <div class="proj-meta"><span class="tag">Cloudflare Workers</span><span class="tag">Gemini API</span><span class="tag">Vanilla JS</span><span class="tag">GitHub Pages</span></div>
+          <div class="proj-outcome">→ zero-cost, serverless, resilient by fallback</div>
+        </div>
+        <div class="proj-side"><div class="proj-year">2025</div><a class="proj-link" href="https://github.com/Aaron90210/aaron90210.github.io" target="_blank" rel="noopener noreferrer">view ↗</a></div>
+      </article>
+    </div>
+
+    <div class="subhead">Ready to build next — pick one</div>
+    <div class="proj-list">
+      <article class="proj-card">
+        <div><div class="proj-num">04 — sales / crm</div><h3>Deal <em>follow-up</em> autopilot</h3><p class="proj-desc">Track CRM stage changes and automatically send the right follow-up email sequence, log replies, and ping the rep only when a lead goes warm.</p><div class="proj-meta"><span class="tag">n8n</span><span class="tag">CRM API</span><span class="tag">Email</span></div><div class="proj-outcome">→ nothing falls through the cracks</div></div>
+        <div class="proj-side"><div class="proj-year">available</div></div>
+      </article>
+      <article class="proj-card">
+        <div><div class="proj-num">05 — finance</div><h3>Invoice <em>chasing</em> bot</h3><p class="proj-desc">Watches overdue invoices, sends polite escalation emails on a schedule, logs responses, and flags accounts that need a human call.</p><div class="proj-meta"><span class="tag">Make</span><span class="tag">Stripe / QuickBooks</span><span class="tag">Gmail API</span></div><div class="proj-outcome">→ faster cash collection, zero awkward reminders</div></div>
+        <div class="proj-side"><div class="proj-year">available</div></div>
+      </article>
+      <article class="proj-card">
+        <div><div class="proj-num">06 — support</div><h3>Support ticket <em>triage</em></h3><p class="proj-desc">New tickets classified by urgency and topic, routed to the right queue, auto-drafted replies for known issues, escalated when SLA is close.</p><div class="proj-meta"><span class="tag">n8n</span><span class="tag">Zendesk / Help Scout</span><span class="tag">LLM</span></div><div class="proj-outcome">→ faster first response, fewer escalations</div></div>
+        <div class="proj-side"><div class="proj-year">available</div></div>
+      </article>
+      <article class="proj-card">
+        <div><div class="proj-num">07 — recruiting</div><h3>Candidate <em>screening</em> flow</h3><p class="proj-desc">Applications parsed, scored against role criteria, shortlisted candidates invited automatically, rejections sent politely, hiring manager notified.</p><div class="proj-meta"><span class="tag">n8n</span><span class="tag">Sheets / Airtable</span><span class="tag">LLM scoring</span></div><div class="proj-outcome">→ hours of screening reduced to minutes</div></div>
+        <div class="proj-side"><div class="proj-year">available</div></div>
+      </article>
+      <article class="proj-card">
+        <div><div class="proj-num">08 — content</div><h3>Content <em>repurposing</em> pipeline</h3><p class="proj-desc">One long-form post → automatically turned into LinkedIn post, X thread, newsletter snippet, and short summary, scheduled and tracked in one sheet.</p><div class="proj-meta"><span class="tag">Make</span><span class="tag">LLM</span><span class="tag">Notion / Sheets</span></div><div class="proj-outcome">→ 1 hour of writing becomes 5 pieces of content</div></div>
+        <div class="proj-side"><div class="proj-year">available</div></div>
+      </article>
+      <article class="proj-card">
+        <div><div class="proj-num">09 — internal ops</div><h3>Slack <em>standup</em> bot</h3><p class="proj-desc">Every morning, pulls yesterday's updates from GitHub / Linear / Notion and posts a clean team standup summary to Slack.</p><div class="proj-meta"><span class="tag">n8n</span><span class="tag">Slack API</span><span class="tag">GitHub / Linear</span></div><div class="proj-outcome">→ no more manual standup notes</div></div>
+        <div class="proj-side"><div class="proj-year">available</div></div>
+      </article>
+    </div>
+  </div>
+</div>
+
+<!-- GITHUB -->
+<div class="panel" id="panel-github">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">05 / github</div>
+      <h2>Where to find Aaron's <em>code</em></h2>
+      <p class="sec-sub">Not familiar with GitHub? Use the guide below — it points you straight to the right repo.</p>
+    </div>
+
+    <div class="gh-guide">
+      <h4>Start here</h4>
+      <p>GitHub hosts Aaron's public work. If you're new to it, click the card that matches what you're looking for — each opens in a new tab.</p>
+      <div class="gh-links">
+        <a class="gh-link-card" href="https://github.com/Aaron90210" target="_blank" rel="noopener noreferrer">
+          <div class="repo">github.com/Aaron90210</div>
+          <div class="desc">Aaron's GitHub profile — see everything he's working on.</div>
+          <div class="cta">open profile ↗</div>
+        </a>
+        <a class="gh-link-card" href="https://github.com/Aaron90210/automation-portfolio" target="_blank" rel="noopener noreferrer">
+          <div class="repo">automation-portfolio</div>
+          <div class="desc">Portfolio of AI automation workflows built with n8n, Make, and Zapier.</div>
+          <div class="cta">open repo ↗</div>
+        </a>
+        <a class="gh-link-card" href="https://github.com/Aaron90210/aaron90210.github.io" target="_blank" rel="noopener noreferrer">
+          <div class="repo">aaron90210.github.io</div>
+          <div class="desc">Source code for this website — HTML, CSS, JS, one file.</div>
+          <div class="cta">open repo ↗</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="panel" id="panel-contact">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">06 / contact</div>
+      <h2>Let's build <em>something</em></h2>
+    </div>
+    <div class="contact-box">
+      <h3>Got a process that still runs on <em>copy-paste</em>?</h3>
+      <p>
+        Aaron takes on end-to-end automation builds and fixed-scope audits of existing n8n or Make setups.
+        Tell him what's manual, what's fragile, and what breaks when someone's on holiday — he'll tell you
+        whether it can be automated and how he'd wire it.
+      </p>
+      <div class="contact-links">
+        <a class="btn btn-primary" href="mailto:aaronrumenera07@gmail.com?subject=Automation%20project%20inquiry">Email me ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/Aaron90210" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/aaron-rumenera-2b5a401aa" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      </div>
+      <div class="email-display">or copy: <b>aaronrumenera07@gmail.com</b></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>© <span id="year"></span> Aaron Rumenera — Kigali, RW</div>
+  <div>single static file · GitHub Pages · zero build step</div>
+</footer>
+
+<script>
+/* ============ TABS ============ */
+const navBtns = document.querySelectorAll('#navLinks button');
+const panels = document.querySelectorAll('.panel');
+
+function openPanel(name){
+  panels.forEach(p => p.classList.remove('active'));
+  navBtns.forEach(b => b.classList.remove('active'));
+  const target = document.getElementById('panel-' + name);
+  if(target) target.classList.add('active');
+  const btn = document.querySelector(`#navLinks button[data-target="${name}"]`);
+  if(btn) btn.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+navBtns.forEach(btn => btn.addEventListener('click', () => openPanel(btn.dataset.target)));
+
+/* ============ BOOT LINE ============ */
+const bootTexts = [
+  "initializing aaron.dev...",
+  "loading context...",
+  "aaron@portfolio:~$ whoami",
+  "ready."
+];
+let bootIdx = 0;
+const bootEl = document.getElementById('bootLine');
+function cycleBoot(){ bootEl.textContent = bootTexts[bootIdx % bootTexts.length]; bootIdx++; }
+cycleBoot(); setInterval(cycleBoot, 2800);
+
+/* ============ OVA (terminal) ============ */
+const body = document.getElementById('termBody');
+const input = document.getElementById('termInput');
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* Paste Cloudflare Worker URL here when deployed */
+const ENDPOINT = "";
+
+const kb = [
+  { keys:['help','commands','?'], ans:
+    "commands Ova understands:\n" +
+    "  help      this list\n" +
+    "  stack     Aaron's tools & layers\n" +
+    "  projects  work he has shipped\n" +
+    "  build     types of automations he can build\n" +
+    "  contact   how to reach Aaron\n" +
+    "  about     short bio\n" +
+    "  rate      pricing model\n" +
+    "  timeline  typical delivery time\n" +
+    "  trust     why he is reliable\n" +
+    "  handover  what you get at the end\n" +
+    "  play      reaction game\n" +
+    "  theme     cycle color theme" },
+  { keys:['stack','tech','tools','use'], ans:
+    "Aaron works with:\n" +
+    "  orchestration : n8n, Make, Zapier, Cloudflare Workers\n" +
+    "  code          : Python, JavaScript, Node.js, Google Apps Script\n" +
+    "  data          : PostgreSQL, MySQL, SQL, Supabase, Airtable\n" +
+    "  integration   : REST APIs, JSON, webhooks, Notion, Slack, Gmail, Google Sheets\n" +
+    "  AI            : LLM prompting, retrieval (RAG)\n" +
+    "  ops           : Docker, Git, GitHub" },
+  { keys:['project','work','built','ship','portfolio','done'], ans:
+    "Aaron has shipped:\n" +
+    "  01  Lead intake → CRM → Slack   (n8n · webhooks · Airtable)\n" +
+    "  02  Inbox triage with AI        (Make · Gmail API · LLM)\n" +
+    "  03  Ova — this AI assistant     (Cloudflare Workers · Gemini)\n" +
+    "He can also build: deal follow-up autopilot, invoice chasing bot, support triage,\n" +
+    "candidate screening, content repurposing pipeline, Slack standup bot — see Projects." },
+  { keys:['build','can','automate','make','create','offer'], ans:
+    "Aaron can build:\n" +
+    "  • Lead qualifier & router\n" +
+    "  • Inbox triage with AI classification\n" +
+    "  • Weekly KPI report automation\n" +
+    "  • Knowledge-base agent (RAG)\n" +
+    "  • Client onboarding flow\n" +
+    "  • Deal follow-up autopilot\n" +
+    "  • Invoice chasing bot\n" +
+    "  • Support ticket triage\n" +
+    "  • Candidate screening flow\n" +
+    "  • Content repurposing pipeline\n" +
+    "  • Slack standup bot\n" +
+    "Ask about any one for details." },
+  { keys:['contact','email','reach','hire','linkedin','call','talk'], ans:
+    "To contact Aaron:\n" +
+    "  email    : aaronrumenera07@gmail.com\n" +
+    "  github   : github.com/Aaron90210\n" +
+    "  linkedin : linkedin.com/in/aaron-rumenera-2b5a401aa\n" +
+    "Typical response: under 24 hours." },
+  { keys:['about','who','bio','aaron','yourself','background'], ans:
+    "Aaron Rumenera is an automation systems engineer in Kigali, Rwanda (UTC+2).\n" +
+    "He designs deterministic pipelines with an LLM at the reasoning step, and writes\n" +
+    "Python, Node, and SQL when the logic needs to live somewhere durable.\n" +
+    "Remote-first, async-friendly." },
+  { keys:['trust','reliable','reliability','safe','risk','guarantee'], ans:
+    "Why teams trust Aaron:\n" +
+    "  • LLMs never control routing or data writes — they only reason inside a step.\n" +
+    "  • Every path has retries, dead-letter queues, and human escalation.\n" +
+    "  • You get a written scope + price before a single node is wired.\n" +
+    "  • Clean handover: workflow exports, env vars, README, runbook." },
+  { keys:['rate','price','cost','pricing','budget','quote','charge'], ans:
+    "Pricing is fixed-scope, quoted after a short discovery call.\n" +
+    "Typical engagements:\n" +
+    "  • single workflow build\n" +
+    "  • audit of existing n8n/Make setup\n" +
+    "  • ongoing retainer\n" +
+    "Email aaronrumenera07@gmail.com with what is manual and Aaron will send a scope." },
+  { keys:['timeline','long','duration','fast','when','deliver'], ans:
+    "Typical timelines:\n" +
+    "  • simple workflow: 3–5 days\n" +
+    "  • multi-step build with LLM: 1–2 weeks\n" +
+    "  • audit: 2–3 days\n" +
+    "Aaron gives a concrete date in the scope document." },
+  { keys:['handover','after','ownership','maintain','runbook','own'], ans:
+    "You own everything:\n" +
+    "  • exported workflow JSON\n" +
+    "  • env vars documented\n" +
+    "  • README + runbook\n" +
+    "  • optional 30-day support window" },
+  { keys:['location','where','based','timezone','tz','kigali'], ans:
+    "Aaron is based in Kigali, Rwanda — CAT (UTC+2). He overlaps comfortably with EMEA and most of the US day." },
+  { keys:['hello','hi','hey','yo','morning'], ans:
+    "Hi — Ova here. Ask about Aaron's stack, projects, rates, or how to get in touch. Type 'help' for commands." }
+];
+
+function appendLine(text, cls) {
+  const d = document.createElement('div');
+  d.className = 'line ' + (cls || 'ai');
+  d.textContent = text;
+  body.appendChild(d);
+  body.scrollTop = body.scrollHeight;
+}
+
+function builtInAnswer(q) {
+  const lower = q.toLowerCase();
+  for (const item of kb) {
+    if (item.keys.some(k => lower.includes(k))) return item.ans;
+  }
+  return "Ova does not have a built-in answer for that yet. Try 'help', 'stack', 'projects', 'build', or 'contact'. (Live AI answers activate once the Worker endpoint is connected.)";
+}
+
+async function askAI(q) {
+  if (!ENDPOINT) return builtInAnswer(q);
+  try {
+    const res = await fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: q })
+    });
+    if (!res.ok) throw new Error('bad status');
+    const data = await res.json();
+    return data.answer || builtInAnswer(q);
+  } catch {
+    return builtInAnswer(q);
+  }
+}
+
+/* Reaction game */
+let gameState = 'idle';
+let gameTimeout = null;
+let gameStart = 0;
+function startReactionGame() {
+  appendLine("Ova's reaction game — wait for GREEN, then press Enter.", 'sys');
+  appendLine("get ready...", 'sys');
+  gameState = 'waiting';
+  const delay = 1500 + Math.random() * 2500;
+  gameTimeout = setTimeout(() => {
+    gameState = 'go';
+    appendLine("████ GREEN ████  press Enter NOW", 'hl');
+    gameStart = Date.now();
+  }, delay);
+}
+function handleGameInput() {
+  if (gameState === 'waiting') {
+    clearTimeout(gameTimeout); gameState = 'idle';
+    appendLine("too early. type 'play' to try again.", 'sys'); return true;
+  }
+  if (gameState === 'go') {
+    const ms = Date.now() - gameStart; gameState = 'idle';
+    appendLine(`reaction: ${ms}ms — ${ms < 250 ? 'fast.' : ms < 400 ? 'solid.' : 'room to improve.'}`, 'hl');
+    appendLine("type 'play' to go again.", 'sys'); return true;
+  }
+  return false;
+}
+
+appendLine("Hi! I am Ova — ask me anything about Aaron's work.", 'ai');
+appendLine("type 'help' for commands · 'play' for a game", 'sys');
+appendLine("", 'sys');
+
+input.addEventListener('keydown', async (e) => {
+  if (e.key !== 'Enter') return;
+  const q = input.value.trim();
+  if (!q) return;
+  input.value = '';
+  appendLine('→ ' + q, 'user');
+
+  if (gameState !== 'idle') { handleGameInput(); return; }
+  if (q.toLowerCase() === 'play') { startReactionGame(); return; }
+  if (q.toLowerCase() === 'theme') { cycleTheme(); return; }
+
+  const ans = await askAI(q);
+  appendLine(ans, 'ai');
+});
+
+document.querySelectorAll('#termChips .chip').forEach(chip => {
+  chip.addEventListener('click', () => {
+    input.value = chip.dataset.q;
+    input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+  });
+});
+
+/* Theme cycling */
+const themes = [
+  { bg:'#0a120e', card:'#132019', lime:'#b8ff5c', coral:'#ff6b5a' },
+  { bg:'#0e0a12', card:'#1a1320', lime:'#c8a0ff', coral:'#ff8a5c' },
+  { bg:'#0a0e14', card:'#131a24', lime:'#5cc8ff', coral:'#ffb85c' },
+  { bg:'#120e0a', card:'#201813', lime:'#ffb85c', coral:'#ff5c5c' }
+];
+let themeIdx = 0;
+function cycleTheme() {
+  themeIdx = (themeIdx + 1) % themes.length;
+  const t = themes[themeIdx], root = document.documentElement;
+  root.style.setProperty('--bg', t.bg);
+  root.style.setProperty('--card', t.card);
+  root.style.setProperty('--lime', t.lime);
+  root.style.setProperty('--coral', t.coral);
+  appendLine(`theme ${themeIdx + 1}/${themes.length} applied.`, 'sys');
+}
+
+/* Ensure all external links open in new tab + email links work */
+document.querySelectorAll('a[href^="http"]').forEach(a => {
+  if (a.hostname && a.hostname !== location.hostname) {
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+  }
+});
+document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
+  a.addEventListener('click', (e) => {
+    e.stopPropagation();
+  });
+});
+
+/* Open panel from hash if present */
+if (location.hash) {
+  const name = location.hash.replace('#', '');
+  if (document.getElementById('panel-' + name)) openPanel(name);
+}
+</script>
+</body>
+</html>
