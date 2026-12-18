@@ -141,17 +141,17 @@
   .trust-row .k{color:var(--text); font-weight:500}
   .trust-row .v{color:var(--dim); font-size:12px}
 
-  /* OVA (assistant) */
-  .ova-head{display:flex; align-items:center; gap:14px; margin-bottom:8px}
-  .ova-avatar{
+  /* WOO (assistant) */
+  .woo-head{display:flex; align-items:center; gap:14px; margin-bottom:8px}
+  .woo-avatar{
     width:42px; height:42px; border-radius:50%;
     background:radial-gradient(circle at 35% 35%, var(--lime), #3b8a2e);
     display:flex; align-items:center; justify-content:center;
     font-family:var(--display); font-weight:700; color:#0a120e; font-size:17px;
     box-shadow:0 0 0 3px var(--lime-g);
   }
-  .ova-name{font-family:var(--display); font-size:20px; font-weight:600}
-  .ova-role{font-family:var(--mono); font-size:11px; color:var(--lime)}
+  .woo-name{font-family:var(--display); font-size:20px; font-weight:600}
+  .woo-role{font-family:var(--mono); font-size:11px; color:var(--lime)}
 
   .terminal{
     background:#050a07; border:1px solid var(--line-2); border-radius:14px; overflow:hidden;
@@ -320,7 +320,7 @@
     <div class="brand">aaron<b>.dev</b></div>
     <div class="nav-links" id="navLinks">
       <button data-target="home" class="active">Home</button>
-      <button data-target="ova">Ova</button>
+      <button data-target="woo">WOO</button>
       <button data-target="build">What I Build</button>
       <button data-target="stack">Stack</button>
       <button data-target="work">Projects</button>
@@ -356,7 +356,7 @@
           </div>
           <div class="cta-row">
             <button class="btn btn-primary" onclick="openPanel('work')">See the work →</button>
-            <button class="btn btn-ghost" onclick="openPanel('ova')">Meet Ova</button>
+            <button class="btn btn-ghost" onclick="openPanel('woo')">Meet WOO</button>
             <a class="btn btn-ghost" href="https://github.com/Aaron90210" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
           </div>
         </div>
@@ -373,30 +373,30 @@
   </header>
 </div>
 
-<!-- OVA -->
-<div class="panel" id="panel-ova">
+<!-- WOO -->
+<div class="panel" id="panel-WOO">
   <div class="wrap">
     <div class="sec-head">
       <div class="sec-tag">01 / assistant</div>
-      <div class="ova-head">
-        <div class="ova-avatar">O</div>
+      <div class="WOO-head">
+        <div class="WOO-avatar">O</div>
         <div>
-          <div class="ova-name">Ova</div>
-          <div class="ova-role">Aaron's virtual assistant</div>
+          <div class="WOO-name">WOO</div>
+          <div class="WOO-role">Aaron's virtual assistant</div>
         </div>
       </div>
-      <p class="sec-sub">Hi! I am Ova — ask me anything about Aaron's work. Type <code style="color:var(--lime);font-family:var(--mono);font-size:12px">help</code> for commands, or <code style="color:var(--lime);font-family:var(--mono);font-size:12px">play</code> for a quick game.</p>
+      <p class="sec-sub">Hi! I am WOO — ask me anything about Aaron's work. Type <code style="color:var(--lime);font-family:var(--mono);font-size:12px">help</code> for commands, or <code style="color:var(--lime);font-family:var(--mono);font-size:12px">play</code> for a quick game.</p>
     </div>
 
     <div class="terminal">
       <div class="term-bar">
         <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
-        <div class="term-title">ova: <b>~/ask-ova</b> — ready</div>
+        <div class="term-title">WOO: <b>~/ask-WOO</b> — ready</div>
       </div>
       <div class="term-body" id="termBody"></div>
       <div class="term-input-row">
         <span class="term-prompt">→</span>
-        <input id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="ask Ova anything about Aaron's work..." />
+        <input id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="ask WOO anything about Aaron's work..." />
         <span class="cursor"></span>
       </div>
     </div>
@@ -508,8 +508,8 @@
       <article class="proj-card">
         <div>
           <div class="proj-num">03 — portfolio assistant</div>
-          <h3>Ova — <em>this site's AI assistant</em></h3>
-          <p class="proj-desc">A serverless Cloudflare Worker holds Aaron's context and proxies to Gemini. If the model fails or quota runs out, it degrades to a deterministic FAQ matcher so Ova is never dead. Single static HTML on GitHub Pages.</p>
+          <h3>WOO — <em>this site's AI assistant</em></h3>
+          <p class="proj-desc">A serverless Cloudflare Worker holds Aaron's context and proxies to Gemini. If the model fails or quota runs out, it degrades to a deterministic FAQ matcher so WOO is never dead. Single static HTML on GitHub Pages.</p>
           <div class="proj-meta"><span class="tag">Cloudflare Workers</span><span class="tag">Gemini API</span><span class="tag">Vanilla JS</span><span class="tag">GitHub Pages</span></div>
           <div class="proj-outcome">→ zero-cost, serverless, resilient by fallback</div>
         </div>
@@ -637,17 +637,17 @@ const bootEl = document.getElementById('bootLine');
 function cycleBoot(){ bootEl.textContent = bootTexts[bootIdx % bootTexts.length]; bootIdx++; }
 cycleBoot(); setInterval(cycleBoot, 2800);
 
-/* ============ OVA (terminal) ============ */
+/* ============ WOO (terminal) ============ */
 const body = document.getElementById('termBody');
 const input = document.getElementById('termInput');
 document.getElementById('year').textContent = new Date().getFullYear();
 
 /* Paste Cloudflare Worker URL here when deployed */
-const ENDPOINT = "https://ova-aaron.disciplinee90210.workers.dev";
+const ENDPOINT = "https://WOO-aaron.disciplinee90210.workers.dev";
 
 const kb = [
   { keys:['help','commands','?'], ans:
-    "commands Ova understands:\n" +
+    "commands WOO understands:\n" +
     "  help      this list\n" +
     "  stack     Aaron's tools & layers\n" +
     "  projects  work he has shipped\n" +
@@ -672,7 +672,7 @@ const kb = [
     "Aaron has shipped:\n" +
     "  01  Lead intake → CRM → Slack   (n8n · webhooks · Airtable)\n" +
     "  02  Inbox triage with AI        (Make · Gmail API · LLM)\n" +
-    "  03  Ova — this AI assistant     (Cloudflare Workers · Gemini)\n" +
+    "  03  WOO — this AI assistant     (Cloudflare Workers · Gemini)\n" +
     "He can also build: deal follow-up autopilot, invoice chasing bot, support triage,\n" +
     "candidate screening, content repurposing pipeline, Slack standup bot — see Projects." },
   { keys:['build','can','automate','make','create','offer'], ans:
@@ -728,7 +728,7 @@ const kb = [
   { keys:['location','where','based','timezone','tz','kigali'], ans:
     "Aaron is based in Kigali, Rwanda — CAT (UTC+2). He overlaps comfortably with EMEA and most of the US day." },
   { keys:['hello','hi','hey','yo','morning'], ans:
-    "Hi — Ova here. Ask about Aaron's stack, projects, rates, or how to get in touch. Type 'help' for commands." }
+    "Hi — WOO here. Ask about Aaron's stack, projects, rates, or how to get in touch. Type 'help' for commands." }
 ];
 
 function appendLine(text, cls) {
@@ -744,7 +744,7 @@ function builtInAnswer(q) {
   for (const item of kb) {
     if (item.keys.some(k => lower.includes(k))) return item.ans;
   }
-  return "Ova does not have a built-in answer for that yet. Try 'help', 'stack', 'projects', 'build', or 'contact'. (Live AI answers activate once the Worker endpoint is connected.)";
+  return "WOO does not have a built-in answer for that yet. Try 'help', 'stack', 'projects', 'build', or 'contact'. (Live AI answers activate once the Worker endpoint is connected.)";
 }
 
 async function askAI(q) {
@@ -768,7 +768,7 @@ let gameState = 'idle';
 let gameTimeout = null;
 let gameStart = 0;
 function startReactionGame() {
-  appendLine("Ova's reaction game — wait for GREEN, then press Enter.", 'sys');
+  appendLine("WOO's reaction game — wait for GREEN, then press Enter.", 'sys');
   appendLine("get ready...", 'sys');
   gameState = 'waiting';
   const delay = 1500 + Math.random() * 2500;
@@ -791,7 +791,7 @@ function handleGameInput() {
   return false;
 }
 
-appendLine("Hi! I am Ova — ask me anything about Aaron's work.", 'ai');
+appendLine("Hi! I am WOO — ask me anything about Aaron's work.", 'ai');
 appendLine("type 'help' for commands · 'play' for a game", 'sys');
 appendLine("", 'sys');
 
