@@ -1,3 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aaron Rumenera — Automation Systems Engineer</title>
+<meta name="description" content="Aaron Rumenera builds production automation systems in Kigali, Rwanda. n8n, Make, Zapier, Python, Node, SQL, RAG, and document intelligence." />
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a120e'/%3E%3Ctext x='32' y='43' font-family='Arial Black,Arial,sans-serif' font-size='27' font-weight='900' text-anchor='middle' fill='%23b8ff5c'%3EWOO%3C/text%3E%3C/svg%3E" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0a120e; --bg-2:#0f1a14; --card:#132019; --card-2:#182a21;
+    --line:#1e3328; --line-2:#2a4a3a;
+    --text:#e8f0ea; --dim:#8fa89a; --mute:#5a7266;
+    --lime:#b8ff5c; --lime-g:rgba(184,255,92,.12);
+    --coral:#ff6b5a; --coral-g:rgba(255,107,90,.12);
+    --display:'Space Grotesk',sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+    --body:'Inter',sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--bg); color:var(--text); font-family:var(--body); font-size:16px; line-height:1.65; -webkit-font-smoothing:antialiased; overflow-x:hidden}
+  body::before{
+    content:''; position:fixed; inset:0; pointer-events:none; z-index:0;
+    background-image:
+      radial-gradient(ellipse 70% 50% at 20% 0%, rgba(184,255,92,.06), transparent 60%),
+      radial-gradient(ellipse 50% 40% at 90% 100%, rgba(255,107,90,.04), transparent 60%);
+  }
+  .wrap{max-width:1120px; margin:0 auto; padding:0 28px; position:relative; z-index:1}
+  a{color:inherit; text-decoration:none}
+  ::selection{background:var(--lime); color:#0a120e}
+
+  nav{position:sticky; top:0; z-index:100; background:rgba(10,18,14,.88); backdrop-filter:blur(14px); border-bottom:1px solid var(--line)}
+  .nav-inner{display:flex; align-items:center; justify-content:space-between; padding:12px 28px; max-width:1120px; margin:0 auto; gap:16px}
+  .brand{font-family:var(--display); font-weight:700; font-size:15px; letter-spacing:-.02em; flex-shrink:0}
+  .brand b{color:var(--lime)}
+  .nav-links{display:flex; gap:4px; font-family:var(--mono); font-size:11.5px; overflow-x:auto; scrollbar-width:none}
+  .nav-links::-webkit-scrollbar{display:none}
+  .nav-links button{background:transparent; border:1px solid transparent; color:var(--dim); padding:8px 13px; border-radius:6px; font-family:var(--mono); font-size:11.5px; cursor:pointer; white-space:nowrap; transition:all .15s}
+  .nav-links button:hover{color:var(--text); background:var(--card)}
+  .nav-links button.active{color:var(--lime); border-color:var(--lime); background:var(--lime-g)}
+
+  .panel{display:none; padding:64px 0 80px; border-top:1px solid var(--line)}
+  .panel.active{display:block; animation:fade .3s ease}
+  @keyframes fade{from{opacity:0; transform:translateY(6px)}to{opacity:1; transform:none}}
+
+  .sec-head{margin-bottom:32px}
+  .sec-tag{font-family:var(--mono); font-size:11px; color:var(--lime); letter-spacing:.14em; text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:12px}
+  .sec-tag::after{content:''; flex:1; height:1px; background:var(--line)}
+  h2{font-family:var(--display); font-size:clamp(30px,4.5vw,46px); font-weight:600; line-height:1.05; letter-spacing:-.02em; margin-bottom:10px}
+  h2 em{font-style:normal; color:var(--lime)}
+  .sec-sub{color:var(--dim); font-size:15px; max-width:680px}
+
+  header.hero{padding:72px 0 32px}
+  .boot-line{font-family:var(--mono); font-size:12px; color:var(--lime); letter-spacing:.04em; margin-bottom:18px; min-height:1.5em}
+  .boot-line::after{content:'█'; color:var(--lime); animation:blink 1s steps(2) infinite}
+  @keyframes blink{50%{opacity:0}}
+  h1{font-family:var(--display); font-size:clamp(42px,7.5vw,80px); font-weight:700; line-height:.95; letter-spacing:-.03em; margin-bottom:16px}
+  h1 em{font-style:normal; color:var(--lime)}
+  .role{font-family:var(--mono); font-size:13px; color:var(--dim); margin-bottom:28px}
+  .role b{color:var(--text); font-weight:600}
+
+  .hero-grid{display:grid; grid-template-columns:1.3fr 1fr; gap:44px; align-items:start}
+  @media(max-width:900px){.hero-grid{grid-template-columns:1fr; gap:28px}}
+  .lede{font-size:17px; color:var(--dim); line-height:1.7; border-left:2px solid var(--lime); padding-left:20px}
+  .lede strong{color:var(--text); font-weight:600}
+  .lede em{color:var(--lime); font-style:normal; font-family:var(--display); font-weight:600}
+
+  .meta-row{display:flex; flex-wrap:wrap; gap:8px; margin-top:22px}
+  .meta-pill{font-family:var(--mono); font-size:11px; color:var(--dim); padding:6px 11px; border:1px solid var(--line); border-radius:100px; background:var(--bg-2)}
+  .meta-pill b{color:var(--lime); font-weight:500}
+
+  .cta-row{display:flex; flex-wrap:wrap; gap:10px; margin-top:26px}
+  .btn{display:inline-flex; align-items:center; gap:8px; padding:12px 20px; border-radius:8px; font-family:var(--mono); font-size:12.5px; font-weight:600; transition:transform .15s, background .15s, border-color .15s; cursor:pointer; border:1px solid transparent}
+  .btn-primary{background:var(--lime); color:#0a120e}
+  .btn-primary:hover{background:#c8ff7a; transform:translateY(-1px)}
+  .btn-ghost{border-color:var(--line-2); color:var(--text); background:var(--bg-2)}
+  .btn-ghost:hover{border-color:var(--lime); color:var(--lime)}
+
+  .trust-card{background:var(--card); border:1px solid var(--line); border-radius:12px; padding:22px}
+  .trust-card h4{font-family:var(--mono); font-size:10.5px; color:var(--lime); letter-spacing:.12em; text-transform:uppercase; margin-bottom:14px}
+  .trust-row{display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px dashed var(--line); font-size:13px}
+  .trust-row:last-child{border-bottom:none}
+  .trust-row .ic{color:var(--lime); font-family:var(--mono); font-size:11px; margin-top:2px}
+  .trust-row .k{color:var(--text); font-weight:500}
+  .trust-row .v{color:var(--dim); font-size:12px}
+
+  .ova-head{display:flex; align-items:center; gap:14px; margin-bottom:8px}
+  .ova-avatar{width:42px; height:42px; border-radius:50%; background:#0a120e; border:2px solid var(--lime); color:var(--lime); display:flex; align-items:center; justify-content:center; font-family:'Arial Black',Arial,sans-serif; font-weight:900; font-size:12px; box-shadow:0 0 0 3px var(--lime-g)}
+  .ova-name{font-family:var(--display); font-size:20px; font-weight:600}
+  .ova-role{font-family:var(--mono); font-size:11px; color:var(--lime)}
+
+  .terminal{background:#050a07; border:1px solid var(--line-2); border-radius:14px; overflow:hidden; box-shadow:0 30px 80px rgba(0,0,0,.7), 0 0 0 1px rgba(184,255,92,.05)}
+  .term-bar{display:flex; align-items:center; gap:10px; padding:12px 16px; background:#0a120e; border-bottom:1px solid var(--line)}
+  .dot{width:11px; height:11px; border-radius:50%}
+  .dot.r{background:#ff5f57}.dot.y{background:#febc2e}.dot.g{background:#28c840}
+  .term-title{font-family:var(--mono); font-size:11.5px; color:var(--mute); margin-left:8px}
+  .term-title b{color:var(--lime); font-weight:500}
+  .term-body{padding:20px; height:420px; overflow-y:auto; font-family:var(--mono); font-size:13px; line-height:1.7}
+  .term-body::-webkit-scrollbar{width:8px}
+  .term-body::-webkit-scrollbar-thumb{background:var(--line-2); border-radius:4px}
+  .line{white-space:pre-wrap; word-break:break-word; margin-bottom:4px}
+  .line.user{color:var(--lime)}
+  .line.ai{color:var(--text)}
+  .line.sys{color:var(--mute); font-style:italic}
+  .line.hl{color:var(--coral)}
+  .term-input-row{display:flex; align-items:center; gap:10px; padding:14px 20px; border-top:1px solid var(--line); background:#070d09}
+  .term-prompt{font-family:var(--mono); font-size:13px; color:var(--lime)}
+  .term-input-row input{flex:1; background:transparent; border:none; outline:none; color:var(--text); font-family:var(--mono); font-size:13px}
+  .term-input-row input::placeholder{color:var(--mute)}
+  .cursor{display:inline-block; width:8px; height:15px; background:var(--lime); animation:blink 1s steps(2) infinite}
+  .chips{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .chip{font-family:var(--mono); font-size:11px; color:var(--dim); padding:6px 12px; border:1px solid var(--line); border-radius:100px; background:var(--bg-2); cursor:pointer; transition:all .15s}
+  .chip:hover{border-color:var(--lime); color:var(--lime)}
+
+  .build-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(250px,1fr)); gap:16px}
+  .flip-card{perspective:1000px; height:220px; cursor:pointer}
+  .flip-inner{position:relative; width:100%; height:100%; transition:transform .6s cubic-bezier(.4,0,.2,1); transform-style:preserve-3d}
+  .flip-card:hover .flip-inner{transform:rotateY(180deg)}
+  .flip-front,.flip-back{position:absolute; inset:0; backface-visibility:hidden; border-radius:14px; padding:22px; display:flex; flex-direction:column; justify-content:center}
+  .flip-front{background:var(--card); border:1px solid var(--line)}
+  .flip-front .num{font-family:var(--mono); font-size:10.5px; color:var(--mute); margin-bottom:8px}
+  .flip-front h3{font-family:var(--display); font-size:20px; font-weight:600; line-height:1.2; margin-bottom:6px}
+  .flip-front h3 em{font-style:normal; color:var(--lime)}
+  .flip-front p{font-size:12.5px; color:var(--dim)}
+  .flip-back{background:var(--card-2); border:1px solid var(--lime); transform:rotateY(180deg)}
+  .flip-back .flow{font-family:var(--mono); font-size:11px; color:var(--dim); line-height:1.8; margin-bottom:10px}
+  .flip-back .flow b{color:var(--lime)}
+  .flip-back .out{font-family:var(--mono); font-size:11px; color:var(--lime); padding:7px 10px; background:var(--lime-g); border-radius:6px; border-left:2px solid var(--lime)}
+
+  .stack-cols{display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:14px}
+  .stack-cat{background:var(--card); border:1px solid var(--line); border-radius:10px; padding:18px}
+  .stack-cat h4{font-family:var(--mono); font-size:10.5px; color:var(--lime); letter-spacing:.12em; text-transform:uppercase; margin-bottom:12px}
+  .stack-tags{display:flex; flex-wrap:wrap; gap:6px}
+  .tag{font-family:var(--mono); font-size:11px; padding:4px 9px; border-radius:5px; background:var(--bg-2); color:var(--dim); border:1px solid var(--line)}
+
+  .subhead{font-family:var(--mono); font-size:11.5px; color:var(--lime); letter-spacing:.1em; text-transform:uppercase; margin:28px 0 14px; display:flex; align-items:center; gap:10px}
+  .subhead::after{content:''; flex:1; height:1px; background:var(--line)}
+  .proj-list{display:grid; gap:16px}
+  .proj-card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px; display:grid; grid-template-columns:1fr auto; gap:24px; transition:all .2s}
+  .proj-card:hover{border-color:var(--line-2); background:var(--card-2)}
+  @media(max-width:720px){.proj-card{grid-template-columns:1fr}}
+  .proj-num{font-family:var(--mono); font-size:10.5px; color:var(--mute); margin-bottom:8px}
+  .proj-card h3{font-family:var(--display); font-size:22px; font-weight:600; line-height:1.15; margin-bottom:10px}
+  .proj-card h3 em{font-style:normal; color:var(--lime)}
+  .proj-desc{color:var(--dim); font-size:13.5px; margin-bottom:14px; max-width:580px}
+  .proj-meta{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px}
+  .proj-meta .tag{color:var(--lime); border-color:var(--lime-g)}
+  .proj-outcome{font-family:var(--mono); font-size:11.5px; color:var(--lime); padding:8px 12px; background:var(--lime-g); border-radius:6px; border-left:2px solid var(--lime)}
+  .proj-side{display:flex; flex-direction:column; align-items:flex-end; justify-content:space-between; gap:12px; font-family:var(--mono); font-size:11.5px}
+  .proj-year{color:var(--mute)}
+  .proj-link{color:var(--dim); transition:color .15s}
+  .proj-link:hover{color:var(--lime)}
+
+  .gh-guide{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px; margin-bottom:20px}
+  .gh-guide h4{font-family:var(--display); font-size:18px; font-weight:600; margin-bottom:8px}
+  .gh-guide p{color:var(--dim); font-size:13.5px; margin-bottom:14px}
+  .gh-links{display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:10px}
+  .gh-link-card{background:var(--bg-2); border:1px solid var(--line); border-radius:10px; padding:14px 16px; transition:all .15s; display:block}
+  .gh-link-card:hover{border-color:var(--lime)}
+  .gh-link-card .repo{font-family:var(--mono); font-size:12.5px; color:var(--lime); margin-bottom:4px}
+  .gh-link-card .desc{font-size:12.5px; color:var(--dim)}
+  .gh-link-card .cta{font-family:var(--mono); font-size:10.5px; color:var(--mute); margin-top:6px}
+
+  .contact-box{background:linear-gradient(135deg, var(--card) 0%, var(--bg-2) 100%); border:1px solid var(--line-2); border-radius:16px; padding:40px; position:relative; overflow:hidden}
+  .contact-box::before{content:''; position:absolute; top:-60%; right:-20%; width:400px; height:400px; background:radial-gradient(circle, var(--lime-g), transparent 70%); pointer-events:none}
+  .contact-box h3{font-family:var(--display); font-size:30px; font-weight:600; line-height:1.2; margin-bottom:14px; position:relative}
+  .contact-box h3 em{font-style:normal; color:var(--lime)}
+  .contact-box p{color:var(--dim); font-size:14.5px; max-width:620px; margin-bottom:24px; position:relative}
+  .contact-links{display:flex; flex-wrap:wrap; gap:10px; position:relative}
+  .email-display{font-family:var(--mono); font-size:12px; color:var(--dim); margin-top:14px; position:relative}
+  .email-display b{color:var(--lime)}
+
+  footer{border-top:1px solid var(--line); padding:28px; font-family:var(--mono); font-size:11px; color:var(--mute); max-width:1120px; margin:0 auto; display:flex; justify-content:space-between; flex-wrap:wrap; gap:12px}
+  footer a{color:var(--dim)}
+  footer a:hover{color:var(--lime)}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="brand">aaron<b>.dev</b></div>
+    <div class="nav-links" id="navLinks">
+      <button data-target="home" class="active">Home</button>
+      <button data-target="ova">WOO</button>
+      <button data-target="build">What I Build</button>
+      <button data-target="stack">Stack</button>
+      <button data-target="work">Projects</button>
+      <button data-target="github">GitHub</button>
+      <button data-target="contact">Contact</button>
+    </div>
+  </div>
+</nav>
+
+<!-- HOME -->
+<div class="panel active" id="panel-home">
+  <header class="hero">
+    <div class="wrap">
+      <div class="boot-line" id="bootLine"></div>
+      <h1>Aaron <em>Rumenera</em></h1>
+      <div class="role"><b>Automation Systems Engineer</b> — I wire the tools you already run into infrastructure that operates itself.</div>
+
+      <div class="hero-grid" style="margin-top:36px">
+        <div>
+          <p class="lede">
+            I build and run <strong>production automation systems</strong> that sit between forms, inboxes, documents, databases, and LLMs —
+            turning manual coordination into deterministic pipelines. When the orchestration layer runs out of road,
+            I drop into <em>Python, Node, and SQL</em> without hesitation. Most of my work is invisible by design:
+            webhooks fire, records sync, models classify, exceptions route to a human, and nobody has to
+            copy-paste a spreadsheet again.
+          </p>
+          <div class="meta-row">
+            <span class="meta-pill"><b>●</b> available for builds &amp; audits</span>
+            <span class="meta-pill">remote-first · Kigali (UTC+2)</span>
+            <span class="meta-pill">English · French (B2) · Kinyarwanda · Kirundi</span>
+          </div>
+          <div class="cta-row">
+            <button class="btn btn-primary" onclick="openPanel('work')">See the work →</button>
+            <button class="btn btn-ghost" onclick="openPanel('ova')">Ask WOO</button>
+            <a class="btn btn-ghost" href="https://github.com/Aaron90210" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+
+        <div class="trust-card">
+          <h4>How Aaron builds</h4>
+          <div class="trust-row"><span class="ic">✓</span><div><div class="k">Deterministic by default</div><div class="v">LLMs reason inside a step — they never control routing, retries, or data writes.</div></div></div>
+          <div class="trust-row"><span class="ic">✓</span><div><div class="k">Fallbacks on every path</div><div class="v">Retries, dead-letter queues, and human escalation instead of silent failures.</div></div></div>
+          <div class="trust-row"><span class="ic">✓</span><div><div class="k">Ops &amp; compliance background</div><div class="v">KYC, fraud review, and high-volume support experience at U.S. Bank and WeDoSupport.</div></div></div>
+          <div class="trust-row"><span class="ic">✓</span><div><div class="k">Fixed-scope handover</div><div class="v">Written scope first; workflow exports, env vars, README, and runbook at delivery.</div></div></div>
+        </div>
+      </div>
+    </div>
+  </header>
+</div>
+
+<!-- WOO -->
+<div class="panel" id="panel-ova">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">01 / assistant</div>
+      <div class="ova-head">
+        <div class="ova-avatar">WOO</div>
+        <div>
+          <div class="ova-name">WOO</div>
+          <div class="ova-role">Aaron's virtual assistant</div>
+        </div>
+      </div>
+      <p class="sec-sub">Hi! I am WOO — describe your business or process in plain English and I will map where automation fits. Ask about Aaron's background, what he shipped, or type <code style="color:var(--lime);font-family:var(--mono);font-size:12px">start</code> to scope a project.</p>
+    </div>
+
+    <div class="terminal">
+      <div class="term-bar">
+        <div class="dot r"></div><div class="dot y"></div><div class="dot g"></div>
+        <div class="term-title">woo: <b>~/ask-woo</b> — ready</div>
+      </div>
+      <div class="term-body" id="termBody"></div>
+      <div class="term-input-row">
+        <span class="term-prompt">→</span>
+        <input id="termInput" type="text" autocomplete="off" spellcheck="false" placeholder="describe your business or ask WOO about Aaron..." />
+        <span class="cursor"></span>
+      </div>
+    </div>
+
+    <div class="chips" id="termChips"></div>
+  </div>
+</div>
+
+<!-- WHAT I BUILD -->
+<div class="panel" id="panel-build">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">02 / capabilities</div>
+      <h2>What I can <em>build</em></h2>
+      <p class="sec-sub">Hover any card to see the trigger → flow → outcome. Built from both shipped projects and core stack capabilities.</p>
+    </div>
+
+    <div class="build-grid">
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><div class="num">01 — document AI</div><h3>Document <em>Intelligence</em> &amp; OCR</h3><p>Extract, classify, summarise, and validate PDFs/forms.</p></div>
+        <div class="flip-back"><div class="flow"><b>trigger:</b> new PDF / scan / doc<br><b>flow:</b> OCR/extract → structured JSON → LLM classify/summarize → validate → DB/CRM<br><b>fallback:</b> low-confidence → human review queue</div><div class="out">→ turns unstructured files into clean data</div></div>
+      </div></div>
+
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><div class="num">02 — RAG / knowledge</div><h3>Knowledge Base <em>Agent</em> (RAG)</h3><p>Ingest docs → vector search → cited answers.</p></div>
+        <div class="flip-back"><div class="flow"><b>trigger:</b> user question / doc update<br><b>flow:</b> chunk + embed → vector DB → retrieve → LLM answer + citations<br><b>fallback:</b> low confidence → "not sure" + human contact</div><div class="out">→ grounded answers with zero hallucination</div></div>
+      </div></div>
+
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><div class="num">03 — finance &amp; compliance</div><h3>KYC / Fraud &amp; <em>Finance Ops</em></h3><p>Invoice chasing, reconciliation, KYC review assist.</p></div>
+        <div class="flip-back"><div class="flow"><b>trigger:</b> new invoice / customer doc / alert<br><b>flow:</b> extract fields → cross-check rules/API → anomaly flag → approval/Slack<br><b>fallback:</b> high-risk → escalate to human compliance</div><div class="out">→ faster reviews with audit trails</div></div>
+      </div></div>
+
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><div class="num">04 — lead &amp; CRM</div><h3>Lead <em>Qualifier</em> &amp; Router</h3><p>Form/inbox → enrich → score → CRM → Slack.</p></div>
+        <div class="flip-back"><div class="flow"><b>trigger:</b> form submit / new email<br><b>flow:</b> API enrich → LLM score → validate → CRM write → Slack route<br><b>fallback:</b> retry + dead-letter channel</div><div class="out">→ zero dropped leads · instant routing</div></div>
+      </div></div>
+
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><div class="num">05 — reporting</div><h3>Weekly <em>KPI Report</em></h3><p>Cron → SQL metrics → LLM summary → Slack/email.</p></div>
+        <div class="flip-back"><div class="flow"><b>trigger:</b> schedule (Mon 08:00)<br><b>flow:</b> SQL queries → KPI calculation → LLM narrative → Slack/email<br><b>fallback:</b> empty-data alert to owner</div><div class="out">→ zero manual spreadsheet assembly</div></div>
+      </div></div>
+
+      <div class="flip-card"><div class="flip-inner">
+        <div class="flip-front"><div class="num">06 — onboarding</div><h3>Client <em>Onboarding</em></h3><p>Contract → accounts → emails → tasks → kickoff.</p></div>
+        <div class="flip-back"><div class="flow"><b>trigger:</b> contract signed<br><b>flow:</b> provision accounts → sequence emails → create project + tasks → schedule kickoff → notify channel<br><b>fallback:</b> missing info → pause + alert</div><div class="out">→ consistent day-one client experience</div></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- STACK -->
+<div class="panel" id="panel-stack">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">03 / stack</div>
+      <h2>Tools I <em>reach for</em></h2>
+      <p class="sec-sub">Orchestration layers first; code when the logic needs to live somewhere durable.</p>
+    </div>
+    <div class="stack-cols">
+      <div class="stack-cat"><h4>Orchestration</h4><div class="stack-tags"><span class="tag">n8n (self-hosted &amp; cloud)</span><span class="tag">Make</span><span class="tag">Zapier</span><span class="tag">Cloudflare Workers</span></div></div>
+      <div class="stack-cat"><h4>Code</h4><div class="stack-tags"><span class="tag">Python</span><span class="tag">JavaScript</span><span class="tag">Node.js</span><span class="tag">Google Apps Script</span></div></div>
+      <div class="stack-cat"><h4>Data</h4><div class="stack-tags"><span class="tag">PostgreSQL</span><span class="tag">MySQL</span><span class="tag">SQL</span><span class="tag">Supabase</span><span class="tag">Airtable</span><span class="tag">Vector search</span></div></div>
+      <div class="stack-cat"><h4>Integration</h4><div class="stack-tags"><span class="tag">REST APIs</span><span class="tag">JSON</span><span class="tag">Webhooks</span><span class="tag">Notion API</span><span class="tag">Slack API</span><span class="tag">Gmail API</span><span class="tag">Google Sheets API</span></div></div>
+      <div class="stack-cat"><h4>AI / Retrieval</h4><div class="stack-tags"><span class="tag">LLM prompting</span><span class="tag">RAG ingestion</span><span class="tag">Document intelligence</span><span class="tag">Guardrails &amp; eval</span></div></div>
+      <div class="stack-cat"><h4>CRM / Support / Ops</h4><div class="stack-tags"><span class="tag">Zendesk</span><span class="tag">Freshdesk</span><span class="tag">HubSpot</span><span class="tag">Salesforce</span><span class="tag">Dynamics 365</span><span class="tag">Docker</span><span class="tag">Git / GitHub</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- PROJECTS -->
+<div class="panel" id="panel-work">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">04 / work</div>
+      <h2>Shipped <em>&amp; ready to build</em></h2>
+      <p class="sec-sub">Systems Aaron has shipped and the next automations he can build for you.</p>
+    </div>
+
+    <div class="subhead">Shipped — already in production</div>
+    <div class="proj-list">
+      <article class="proj-card">
+        <div>
+          <div class="proj-num">01 — lead operations</div>
+          <h3>Lead intake → <em>CRM</em> → Slack</h3>
+          <p class="proj-desc">Form submissions enriched via APIs, deduplicated, written to Airtable, then routed to Slack by territory and deal size. Retries with backoff and dead-letter channel.</p>
+          <div class="proj-meta"><span class="tag">n8n</span><span class="tag">Webhooks</span><span class="tag">Airtable</span><span class="tag">Slack API</span></div>
+          <div class="proj-outcome">→ replaced manual intake; zero dropped leads in 3 months</div>
+        </div>
+        <div class="proj-side"><div class="proj-year">2025</div><a class="proj-link" href="https://github.com/Aaron90210/automation-portfolio" target="_blank" rel="noopener noreferrer">view ↗</a></div>
+      </article>
+
+      <article class="proj-card">
+        <div>
+          <div class="proj-num">02 — inbox triage</div>
+          <h3>Inbox triage with <em>AI classification</em></h3>
+          <p class="proj-desc">Incoming email classified by LLM, labelled in Gmail, escalated to Slack when urgent, drafted for review when routine. Low-confidence predictions route to a human queue.</p>
+          <div class="proj-meta"><span class="tag">Make</span><span class="tag">Gmail API</span><span class="tag">LLM classification</span></div>
+          <div class="proj-outcome">→ urgent response time reduced from days to minutes</div>
+        </div>
+        <div class="proj-side"><div class="proj-year">2025</div><a class="proj-link" href="https://github.com/Aaron90210/automation-portfolio" target="_blank" rel="noopener noreferrer">view ↗</a></div>
+      </article>
+
+      <article class="proj-card">
+        <div>
+          <div class="proj-num">03 — assistant</div>
+          <h3>WOO — <em>this site's AI assistant</em></h3>
+          <p class="proj-desc">Serverless Cloudflare Worker + Gemini architecture with deterministic fallback so the assistant never dies when AI quota or network fails.</p>
+          <div class="proj-meta"><span class="tag">Cloudflare Workers</span><span class="tag">Gemini API</span><span class="tag">Vanilla JS</span><span class="tag">GitHub Pages</span></div>
+          <div class="proj-outcome">→ zero-cost, serverless, resilient by fallback</div>
+        </div>
+        <div class="proj-side"><div class="proj-year">2025</div><a class="proj-link" href="https://github.com/Aaron90210/aaron90210.github.io" target="_blank" rel="noopener noreferrer">view ↗</a></div>
+      </article>
+
+      <article class="proj-card">
+        <div>
+          <div class="proj-num">04 — onboarding</div>
+          <h3>Client <em>onboarding</em> automation</h3>
+          <p class="proj-desc">Signed contract triggers account provisioning, sequenced onboarding emails, project/task creation, kickoff scheduling, and team channel notification.</p>
+          <div class="proj-meta"><span class="tag">n8n</span><span class="tag">APIs</span><span class="tag">Email</span><span class="tag">Slack</span></div>
+          <div class="proj-outcome">→ consistent day-one onboarding without manual checklist chasing</div>
+        </div>
+        <div class="proj-side"><div class="proj-year">2025</div><a class="proj-link" href="https://github.com/Aaron90210/automation-portfolio" target="_blank" rel="noopener noreferrer">view ↗</a></div>
+      </article>
+
+      <article class="proj-card">
+        <div>
+          <div class="proj-num">05 — reporting</div>
+          <h3>Weekly <em>KPI report</em></h3>
+          <p class="proj-desc">Scheduled cron trigger pulls SQL metrics, computes KPIs, drafts an LLM summary, and delivers a digest to Slack and email.</p>
+          <div class="proj-meta"><span class="tag">Cron / Schedule</span><span class="tag">SQL</span><span class="tag">LLM summary</span><span class="tag">Slack / Email</span></div>
+          <div class="proj-outcome">→ eliminated manual weekly reporting prep</div>
+        </div>
+        <div class="proj-side"><div class="proj-year">2025</div><a class="proj-link" href="https://github.com/Aaron90210/automation-portfolio" target="_blank" rel="noopener noreferrer">view ↗</a></div>
+      </article>
+
+      <article class="proj-card">
+        <div>
+          <div class="proj-num">06 — RAG</div>
+          <h3>Knowledge Base <em>Agent (RAG)</em></h3>
+          <p class="proj-desc">Document ingestion pipeline (chunk, embed, metadata, auto-reindex) plus a retrieval chatbot that answers with citations and escalates low-confidence queries.</p>
+          <div class="proj-meta"><span class="tag">RAG ingestion</span><span class="tag">Vector search</span><span class="tag">LLM</span><span class="tag">Guardrails</span></div>
+          <div class="proj-outcome">→ grounded answers from internal docs with source attribution</div>
+        </div>
+        <div class="proj-side"><div class="proj-year">2025</div><a class="proj-link" href="https://github.com/Aaron90210/automation-portfolio" target="_blank" rel="noopener noreferrer">view ↗</a></div>
+      </article>
+    </div>
+
+    <div class="subhead">Ready to build next — pick one</div>
+    <div class="proj-list">
+      <article class="proj-card">
+        <div><div class="proj-num">07 — sales / crm</div><h3>Deal <em>follow-up</em> autopilot</h3><p class="proj-desc">Track CRM stage changes, send follow-up sequences, log replies, ping reps only when a lead goes warm.</p><div class="proj-meta"><span class="tag">n8n</span><span class="tag">CRM API</span><span class="tag">Email</span></div><div class="proj-outcome">→ nothing falls through the cracks</div></div>
+        <div class="proj-side"><div class="proj-year">available</div></div>
+      </article>
+      <article class="proj-card">
+        <div><div class="proj-num">08 — finance</div><h3>Invoice <em>chasing</em> bot</h3><p class="proj-desc">Watches overdue invoices, sends scheduled escalation emails, logs replies, flags accounts for human call.</p><div class="proj-meta"><span class="tag">Make</span><span class="tag">Stripe / QuickBooks</span><span class="tag">Gmail API</span></div><div class="proj-outcome">→ faster cash collection, zero awkward reminders</div></div>
+        <div class="proj-side"><div class="proj-year">available</div></div>
+      </article>
+      <article class="proj-card">
+        <div><div class="proj-num">09 — support</div><h3>Support ticket <em>triage</em></h3><p class="proj-desc">Tickets classified by urgency/topic, routed to queues, auto-drafted replies for known issues, SLA escalation.</p><div class="proj-meta"><span class="tag">n8n</span><span class="tag">Zendesk / Freshdesk</span><span class="tag">LLM</span></div><div class="proj-outcome">→ faster first response, fewer escalations</div></div>
+        <div class="proj-side"><div class="proj-year">available</div></div>
+      </article>
+      <article class="proj-card">
+        <div><div class="proj-num">10 — compliance / docs</div><h3>KYC &amp; <em>document review</em> assistant</h3><p class="proj-desc">Extracts ID/company documents, checks required fields, flags mismatches, and routes high-risk cases to compliance with an audit log.</p><div class="proj-meta"><span class="tag">OCR / extraction</span><span class="tag">Rules + LLM</span><span class="tag">Audit trail</span></div><div class="proj-outcome">→ faster KYC checks with human-in-the-loop safety</div></div>
+        <div class="proj-side"><div class="proj-year">available</div></div>
+      </article>
+    </div>
+  </div>
+</div>
+
+<!-- GITHUB -->
+<div class="panel" id="panel-github">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">05 / github</div>
+      <h2>Where to find Aaron's <em>code</em></h2>
+      <p class="sec-sub">Not familiar with GitHub? Use the cards below — each opens in a new tab.</p>
+    </div>
+
+    <div class="gh-guide">
+      <h4>Start here</h4>
+      <p>GitHub hosts Aaron's public work. Click the card that matches what you're looking for.</p>
+      <div class="gh-links">
+        <a class="gh-link-card" href="https://github.com/Aaron90210" target="_blank" rel="noopener noreferrer">
+          <div class="repo">github.com/Aaron90210</div>
+          <div class="desc">Aaron's GitHub profile — all public repositories.</div>
+          <div class="cta">open profile ↗</div>
+        </a>
+        <a class="gh-link-card" href="https://github.com/Aaron90210/automation-portfolio" target="_blank" rel="noopener noreferrer">
+          <div class="repo">automation-portfolio</div>
+          <div class="desc">AI automation workflows built with n8n, Make, and Zapier.</div>
+          <div class="cta">open repo ↗</div>
+        </a>
+        <a class="gh-link-card" href="https://github.com/Aaron90210/aaron90210.github.io" target="_blank" rel="noopener noreferrer">
+          <div class="repo">aaron90210.github.io</div>
+          <div class="desc">Source code for this website — HTML, CSS, JS.</div>
+          <div class="cta">open repo ↗</div>
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTACT -->
+<div class="panel" id="panel-contact">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="sec-tag">06 / contact</div>
+      <h2>Let's build <em>something</em></h2>
+    </div>
+    <div class="contact-box">
+      <h3>Got a process that still runs on <em>copy-paste</em>?</h3>
+      <p>Aaron takes on end-to-end automation builds and fixed-scope audits of existing n8n or Make setups. Tell him what's manual, what's fragile, and what breaks when someone's on holiday — he'll tell you whether it can be automated and how he'd wire it.</p>
+      <div class="contact-links">
+        <a class="btn btn-primary" href="mailto:aaronrumenera07@gmail.com?subject=Automation%20project%20inquiry">Email me ↗</a>
+        <a class="btn btn-ghost" href="https://github.com/Aaron90210" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        <a class="btn btn-ghost" href="https://www.linkedin.com/in/aaron-rumenera-2b5a401aa" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+      </div>
+      <div class="email-display">or copy: <b>aaronrumenera07@gmail.com</b></div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div>© <span id="year"></span> Aaron Rumenera — Kigali, RW</div>
+  <div>single static file · GitHub Pages · zero build step</div>
+</footer>
+
 <script>
 /* ============ TABS ============ */
 const navBtns = document.querySelectorAll('#navLinks button');
@@ -36,9 +527,8 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 const ENDPOINT = ""; /* optional if Worker ever becomes reachable */
 const AARON_EMAIL = "aaronrumenera07@gmail.com";
-const AARON_PHONE = "+48 729 532 909";
 
-/* ---------- Stopwords (strict: never allow "where", "can", etc. to match) ---------- */
+/* ---------- Stopwords ---------- */
 const STOP = new Set([
   "can","could","would","should","do","does","did","is","are","was","were","be","been","being",
   "a","an","the","to","for","of","in","on","at","with","about","from","by","as","into","over",
@@ -53,35 +543,19 @@ function tokenize(str){
   return String(str || "").toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w => w.length > 1 && !STOP.has(w));
 }
 
-/* ---------- Session / Dialogue Policy State ---------- */
+/* ---------- Session State ---------- */
 const session = {
-  mode: "idle", // idle | domain_explore | diagnostic | playbook | brief_ready | handoff
-  domain: null,
-  rawDescription: "",
-  detectedKeywords: [],
-  detectedVerbs: [],
-  painDetected: false,
-  bottleneck: "",
-  currentTool: "",
-  timeline: "",
-  email: "",
-  playbook: null,
-  lastRationale: "",
-  lowConfStreak: 0
+  mode:"idle", domain:null, rawDescription:"", detectedKeywords:[], detectedVerbs:[],
+  painDetected:false, bottleneck:"", playbook:null, lastRationale:"", lowConfStreak:0
 };
 
 /* ---------- 30-Domain World Ontology ---------- */
 const DOMAINS = [
-  {
-    id:"livestock", name:"Livestock / Cattle Fattening & Animal Farming",
+  { id:"livestock", name:"Livestock / Cattle Fattening & Animal Farming",
     keywords:["cow","cows","cattle","livestock","fattening","fatten","skinny","herd","ranch","farm","farming","animal","goat","goats","sheep","poultry","chicken","chickens","feed","weight","weigh","slaughter","butcher","abattoir","dairy","milk","eggs","pig","pigs"],
     summary:"buying underweight animals, feeding/growing them to target weight, and selling for margin",
     verbs:["buy","grow","fatten","feed","weigh","sell","track","vaccinate","slaughter"],
-    leaks:[
-      "Unrecorded weight gain & feed cost per animal (margin leaks silently)",
-      "Forgetting weigh-in / vaccination / sale-ready dates",
-      "Buyers & market prices scattered across WhatsApp, calls, and memory"
-    ],
+    leaks:["Unrecorded weight gain & feed cost per animal (margin leaks silently)","Forgetting weigh-in / vaccination / sale-ready dates","Buyers & market prices scattered across WhatsApp, calls, and memory"],
     playbooks:[
       { name:"Batch & Weight Tracker", flow:"purchase weight → periodic weigh-ins → target-weight flag → ready-to-sell list", out:"know exact margin per animal/batch" },
       { name:"Feed-Cost & Profit Calculator", flow:"feed/vet expenses logged → cost per kg gained → projected sale margin", out:"stop guessing which batch makes money" },
@@ -89,17 +563,13 @@ const DOMAINS = [
       { name:"Buyer & Price Ledger + Auto-Invoice", flow:"log offers/market rates → match to ready batch → generate sale sheet", out:"clean sale records & faster cash collection" }
     ],
     stack:"n8n or Make + Airtable/Google Sheets/PostgreSQL + WhatsApp/Gmail alerts + Python/JS for weight & margin math",
-    questions:[
-      "How do you currently track each animal's weight and feed cost — paper, Excel, WhatsApp, or memory?",
-      "What usually triggers a sale: hitting a target weight, age, feed cost, or a buyer calling?"
-    ]
+    questions:["How do you currently track each animal's weight and feed cost — paper, Excel, WhatsApp, or memory?","What usually triggers a sale: hitting a target weight, age, feed cost, or a buyer calling?"]
   },
-  {
-    id:"agritech", name:"Crop Farming / Agritech",
+  { id:"agritech", name:"Crop Farming / Agritech",
     keywords:["crop","crops","maize","coffee","tea","rice","beans","harvest","farm","field","irrigation","soil","fertilizer","pesticide","produce","seeds","greenhouse","horticulture","banana","avocado"],
     summary:"managing planting cycles, inputs, harvests, and produce sales",
     verbs:["plant","harvest","irrigate","fertilize","spray","sell","track","store"],
-    leaks:["Input costs (seed/fertilizer/labor) not tied to harvest yield", "Harvest & planting calendar tracked manually", "Buyer/wholesale pricing missed at peak harvest"],
+    leaks:["Input costs (seed/fertilizer/labor) not tied to harvest yield","Harvest & planting calendar tracked manually","Buyer/wholesale pricing missed at peak harvest"],
     playbooks:[
       { name:"Plot & Input Cost Tracker", flow:"plot/season log → inputs & labor costs → yield per hectare", out:"real profit per crop/plot" },
       { name:"Planting & Harvest Reminder Flow", flow:"crop calendar → weather/task reminders via WhatsApp/SMS", out:"never miss spraying/harvest windows" },
@@ -107,14 +577,13 @@ const DOMAINS = [
       { name:"Post-Harvest Inventory & Loss Log", flow:"storage counts → spoilage alerts → sales deduction", out:"cut post-harvest waste" }
     ],
     stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS + Python for yield/cost reports",
-    questions:["What crops do you grow, and how do you track input costs vs harvest revenue today?", "Where do you lose most time or money: inputs, field tasks, or selling produce?"]
+    questions:["What crops do you grow, and how do you track input costs vs harvest revenue today?","Where do you lose most time or money: inputs, field tasks, or selling produce?"]
   },
-  {
-    id:"retail", name:"Retail / E-commerce / Shop",
+  { id:"retail", name:"Retail / E-commerce / Shop",
     keywords:["shop","store","ecommerce","e-commerce","product","products","order","orders","inventory","stock","cart","checkout","customer","delivery","shipping","supplier","sku","boutique","supermarket","wholesale","market"],
     summary:"managing products, orders, stock levels, suppliers, and customer updates",
     verbs:["buy","stock","sell","ship","deliver","reorder","track","invoice"],
-    leaks:["Stock-outs or overstock because inventory isn't synced", "Orders scattered across WhatsApp/Instagram/DM/website", "Manual customer updates & delivery chasing"],
+    leaks:["Stock-outs or overstock because inventory isn't synced","Orders scattered across WhatsApp/Instagram/DM/website","Manual customer updates & delivery chasing"],
     playbooks:[
       { name:"Order Intake & Fulfillment Pipeline", flow:"order from form/DM → stock check → courier/supplier update → customer alert", out:"faster fulfillment, fewer mistakes" },
       { name:"Low-Stock & Reorder Alerts", flow:"SKU count drops below threshold → supplier/owner alert", out:"never miss a bestseller" },
@@ -122,14 +591,13 @@ const DOMAINS = [
       { name:"Daily Sales & Margin Digest", flow:"end-of-day orders → revenue/expenses → WhatsApp/Email summary", out:"clear daily numbers without spreadsheets" }
     ],
     stack:"n8n/Make + Airtable/Sheets/Supabase + store/courier APIs + WhatsApp/Gmail/Slack",
-    questions:["Where do orders come in today (website, WhatsApp, Instagram, physical shop)?", "What hurts more right now: tracking stock, processing orders, or answering customer status questions?"]
+    questions:["Where do orders come in today (website, WhatsApp, Instagram, physical shop)?","What hurts more right now: tracking stock, processing orders, or answering customer status questions?"]
   },
-  {
-    id:"finance", name:"Finance / Invoicing / Accounting / Mobile Money",
+  { id:"finance", name:"Finance / Invoicing / Accounting / Mobile Money",
     keywords:["invoice","invoices","payment","payments","debt","debtor","creditor","accounting","bookkeeping","expense","expenses","revenue","profit","cash","cashflow","bank","receipt","receipts","tax","loan","credit","mobile money","momo","refund","reconciliation"],
     summary:"tracking invoices, payments, expenses, and cashflow",
     verbs:["invoice","bill","collect","chase","reconcile","track","approve","remind"],
-    leaks:["Late payments & awkward manual reminder chasing", "Receipts/expenses logged late or missing", "Reconciliation across bank/mobile money/spreadsheets takes hours"],
+    leaks:["Late payments & awkward manual reminder chasing","Receipts/expenses logged late or missing","Reconciliation across bank/mobile money/spreadsheets takes hours"],
     playbooks:[
       { name:"Automated Invoice Chasing Sequence", flow:"due date check → polite reminder → escalation → reply logged", out:"faster cash collection without manual follow-ups" },
       { name:"Expense & Receipt Intake", flow:"photo/email receipt → OCR extraction → category → ledger", out:"clean books with zero shoeboxing" },
@@ -137,14 +605,13 @@ const DOMAINS = [
       { name:"Payment Reconciliation Bot", flow:"bank/MoMo statement → match invoices → flag unmatched", out:"hours of reconciliation saved weekly" }
     ],
     stack:"n8n/Make + PostgreSQL/Sheets + bank/MoMo APIs + OCR/LLM extraction",
-    questions:["Where do invoices/payments live today (spreadsheets, QuickBooks, bank/MoMo statements)?", "What breaks most: late payments, missing receipts, or slow reconciliation?"]
+    questions:["Where do invoices/payments live today (spreadsheets, QuickBooks, bank/MoMo statements)?","What breaks most: late payments, missing receipts, or slow reconciliation?"]
   },
-  {
-    id:"kyc_fraud", name:"KYC / Fraud / Compliance / Regulated Ops",
+  { id:"kyc_fraud", name:"KYC / Fraud / Compliance / Regulated Ops",
     keywords:["kyc","fraud","compliance","audit","identity","verification","cdd","aml","sanction","risk","case","escalation","regulated","policy","document review","onboarding check"],
     summary:"verifying identities/documents, flagging anomalies, and maintaining audit trails",
     verbs:["verify","check","extract","flag","escalate","audit","approve","reject"],
-    leaks:["Manual document checks & missing fields", "Slow escalation of high-risk cases", "Inconsistent audit logs for compliance"],
+    leaks:["Manual document checks & missing fields","Slow escalation of high-risk cases","Inconsistent audit logs for compliance"],
     playbooks:[
       { name:"KYC Document Review Assistant", flow:"ID/company doc → OCR extract → required-field check → mismatch flag → human queue", out:"faster reviews with audit trail" },
       { name:"Risk & Anomaly Triage", flow:"transaction/profile alert → rules + LLM summary → risk score → escalate high-risk", out:"faster fraud response" },
@@ -152,14 +619,13 @@ const DOMAINS = [
       { name:"Ongoing Monitoring Digest", flow:"scheduled scan → flagged accounts → daily/weekly compliance report", out:"proactive risk oversight" }
     ],
     stack:"n8n/Make + PostgreSQL + OCR/document AI + secure human-review queues",
-    questions:["What does the current review flow look like (manual checklist, spreadsheets, ticketing)?", "Which is the bigger pain: document extraction, anomaly detection, or audit reporting?"]
+    questions:["What does the current review flow look like (manual checklist, spreadsheets, ticketing)?","Which is the bigger pain: document extraction, anomaly detection, or audit reporting?"]
   },
-  {
-    id:"support", name:"Customer Support / Helpdesk / Call Center",
+  { id:"support", name:"Customer Support / Helpdesk / Call Center",
     keywords:["support","ticket","tickets","helpdesk","zendesk","freshdesk","complaint","complaints","chat","inbox","email","faq","customer service","refund","issue","issues","sla","call center","agent"],
     summary:"classifying incoming requests, drafting replies, and routing urgent issues",
     verbs:["classify","reply","route","escalate","label","resolve","track"],
-    leaks:["Urgent tickets buried in shared inboxes", "Agents answering the same 10 questions repeatedly", "No visibility into SLA breaches or missed follow-ups"],
+    leaks:["Urgent tickets buried in shared inboxes","Agents answering the same 10 questions repeatedly","No visibility into SLA breaches or missed follow-ups"],
     playbooks:[
       { name:"Multi-Channel Triage", flow:"Email/WhatsApp/Chat ticket → LLM classify → urgency route → right queue", out:"urgent issues answered in minutes" },
       { name:"RAG Reply Drafter", flow:"question → search policy/docs → draft cited reply for agent approval", out:"faster replies with accurate info" },
@@ -167,14 +633,13 @@ const DOMAINS = [
       { name:"Unanswered-Question Logger", flow:"fallback/unknown queries → weekly report → docs/FAQ updates", out:"fewer repeat questions over time" }
     ],
     stack:"n8n/Make + Gmail/Slack/WhatsApp API + Zendesk/Freshdesk + RAG vector search",
-    questions:["Which channels bring most requests (Email, WhatsApp, Instagram, live chat, calls)?", "What are the top 3 repetitive questions customers ask?"]
+    questions:["Which channels bring most requests (Email, WhatsApp, Instagram, live chat, calls)?","What are the top 3 repetitive questions customers ask?"]
   },
-  {
-    id:"logistics", name:"Logistics / Delivery / Fleet / Transport",
-    keywords:["delivery","deliveries","driver","drivers","truck","trucks","route","routes","dispatch","shipment","shipments","courier","fleet","fuel","cargo","warehouse","tracking","transport","boda","van","fleet"],
+  { id:"logistics", name:"Logistics / Delivery / Fleet / Transport",
+    keywords:["delivery","deliveries","driver","drivers","truck","trucks","route","routes","dispatch","shipment","shipments","courier","fleet","fuel","cargo","warehouse","tracking","transport","boda","van"],
     summary:"dispatching orders, tracking deliveries, updating customers, and monitoring costs",
     verbs:["dispatch","assign","track","deliver","route","update","invoice"],
-    leaks:["Dispatch done via calls/WhatsApp with no status visibility", "Customers calling for updates", "Fuel/maintenance costs untracked per vehicle"],
+    leaks:["Dispatch done via calls/WhatsApp with no status visibility","Customers calling for updates","Fuel/maintenance costs untracked per vehicle"],
     playbooks:[
       { name:"Dispatch & Driver Assignment", flow:"new order → assign driver → send route/task → status updates", out:"faster dispatch, fewer missed orders" },
       { name:"Customer Delivery Notifications", flow:"status change → SMS/WhatsApp/email ETA → proof of delivery", out:"fewer 'where is my delivery' calls" },
@@ -182,14 +647,13 @@ const DOMAINS = [
       { name:"Delay Exception Alerts", flow:"stalled status/delayed ETA → alert dispatcher & customer", out:"catch problems before complaints" }
     ],
     stack:"n8n/Make + Google Sheets/Postgres + Maps/WhatsApp/SMS APIs",
-    questions:["How are deliveries dispatched today (WhatsApp, calls, spreadsheet)?", "What matters most to automate first: dispatch, customer updates, or cost tracking?"]
+    questions:["How are deliveries dispatched today (WhatsApp, calls, spreadsheet)?","What matters most to automate first: dispatch, customer updates, or cost tracking?"]
   },
-  {
-    id:"realestate", name:"Real Estate / Property Management / Rentals",
+  { id:"realestate", name:"Real Estate / Property Management / Rentals",
     keywords:["property","properties","house","houses","apartment","apartments","rent","tenant","tenants","landlord","landlords","listing","listings","lease","leases","maintenance","booking","bookings","airbnb","shortlet"],
     summary:"managing listings, tenant inquiries, rent reminders, and repairs",
     verbs:["list","rent","lease","remind","collect","schedule","repair","screen"],
-    leaks:["Repetitive tenant/buyer inquiries answered manually", "Rent reminders chased one by one", "Maintenance requests lost in WhatsApp chats"],
+    leaks:["Repetitive tenant/buyer inquiries answered manually","Rent reminders chased one by one","Maintenance requests lost in WhatsApp chats"],
     playbooks:[
       { name:"Inquiry Capture & Qualification", flow:"form/WhatsApp inquiry → budget/area/date → route to agent/calendar", out:"only serious leads reach you" },
       { name:"Rent & Lease Reminder Flow", flow:"due date → SMS/WhatsApp/email → payment confirmation log", out:"on-time rent with less awkward chasing" },
@@ -197,14 +661,13 @@ const DOMAINS = [
       { name:"Occupancy & Vacancy Digest", flow:"weekly status pull → vacant units → listing sync", out:"fill vacancies faster" }
     ],
     stack:"n8n/Make + Airtable/Sheets + WhatsApp/Gmail + forms/CRM",
-    questions:["How do tenants or buyers usually reach you (WhatsApp, calls, Facebook, website)?", "Biggest headache: chasing rent, repetitive inquiries, or repair coordination?"]
+    questions:["How do tenants or buyers usually reach you (WhatsApp, calls, Facebook, website)?","Biggest headache: chasing rent, repetitive inquiries, or repair coordination?"]
   },
-  {
-    id:"health", name:"Healthcare / Clinics / Pharmacy / Telehealth",
+  { id:"health", name:"Healthcare / Clinics / Pharmacy / Telehealth",
     keywords:["clinic","hospital","patient","patients","appointment","appointments","doctor","nurse","pharmacy","medicine","medical","health","schedule","reminder","lab","dental","diagnosis","prescription"],
     summary:"appointments, patient reminders, intake forms, and stock/records routing",
     verbs:["book","remind","triage","prescribe","track","followup"],
-    leaks:["No-shows from missed reminders", "Paper/WhatsApp patient intake repeated each visit", "Medicine stock-outs or expiry unnoticed"],
+    leaks:["No-shows from missed reminders","Paper/WhatsApp patient intake repeated each visit","Medicine stock-outs or expiry unnoticed"],
     playbooks:[
       { name:"Appointment Booking & Reminders", flow:"booking form/WhatsApp → calendar → reminders → confirm/reschedule", out:"cut no-shows" },
       { name:"Patient Intake → Structured Record", flow:"form/photo → extracted fields → triage category → doctor queue", out:"faster intake with clean records" },
@@ -212,14 +675,13 @@ const DOMAINS = [
       { name:"Post-Visit Follow-up & Feedback", flow:"visit closed → care instructions → check-in → feedback log", out:"better retention & care outcomes" }
     ],
     stack:"n8n/Make + Sheets/PostgreSQL + WhatsApp/SMS + secure forms",
-    questions:["How are appointments and patient reminders handled today?", "Do you want to automate reminders, intake forms, or pharmacy/stock alerts first?"]
+    questions:["How are appointments and patient reminders handled today?","Do you want to automate reminders, intake forms, or pharmacy/stock alerts first?"]
   },
-  {
-    id:"education", name:"Education / Schools / Training / Coaching",
+  { id:"education", name:"Education / Schools / Training / Coaching",
     keywords:["school","student","students","course","courses","class","classes","teacher","teachers","exam","exams","training","tutor","tutoring","enrollment","lesson","lessons","assignment","college","academy","bootcamp"],
     summary:"enrollment, reminders, grading support, and student communication",
     verbs:["enroll","teach","assign","grade","remind","schedule","notify"],
-    leaks:["Enrollment & fee follow-ups done manually", "Students asking the same schedule/assignment questions", "Low attendance or missed deadlines"},
+    leaks:["Enrollment & fee follow-ups done manually","Students asking the same schedule/assignment questions","Low attendance or missed deadlines"],
     playbooks:[
       { name:"Enrollment & Welcome Sequence", flow:"signup form → class info → schedule/fees → calendar invite", out:"smooth onboarding at scale" },
       { name:"Course FAQ & Tutor Bot (RAG)", flow:"student question → search course docs → cited answer + human fallback", out:"instant 24/7 course support" },
@@ -227,14 +689,13 @@ const DOMAINS = [
       { name:"Attendance & Progress Digest", flow:"attendance/quiz logs → weekly parent/student summary", out:"early intervention for dropouts" }
     ],
     stack:"n8n/Make + Sheets/Airtable + Gmail/WhatsApp + RAG",
-    questions:["How do students enroll and get updates today?", "What repeats most: course questions, fee chasing, or schedules/reminders?"]
+    questions:["How do students enroll and get updates today?","What repeats most: course questions, fee chasing, or schedules/reminders?"]
   },
-  {
-    id:"content", name:"Content / Marketing / Social Media / Influencer Agency",
+  { id:"content", name:"Content / Marketing / Social Media / Influencer Agency",
     keywords:["content","post","posts","social","instagram","facebook","tiktok","youtube","linkedin","newsletter","blog","campaign","marketing","leads","seo","video","caption","influencer","podcast","creator"],
     summary:"capturing leads, repurposing content, scheduling posts, and follow-ups",
     verbs:["post","create","repurpose","schedule","capture","followup","publish"],
-    leaks:["Hours spent manually repurposing one piece into 5 formats", "DMs/comments with buying intent not followed up", "Posting/scheduling is inconsistent"],
+    leaks:["Hours spent manually repurposing one piece into 5 formats","DMs/comments with buying intent not followed up","Posting/scheduling is inconsistent"],
     playbooks:[
       { name:"1-to-5 Content Repurposing Pipeline", flow:"long video/article → transcript → LinkedIn/X/newsletter snippets + captions", out:"5x output from one shoot" },
       { name:"DM/Form Lead Capture & Follow-up", flow:"comment/DM keyword → lead form → CRM/Sheet → auto follow-up", out:"turn engagement into pipeline" },
@@ -242,14 +703,13 @@ const DOMAINS = [
       { name:"Brand FAQ / Offer Bot", flow:"incoming DM/comment → answers from brand docs → handoff to human", out:"faster response & more bookings" }
     ],
     stack:"Make/n8n + Notion/Sheets + LLM API + social/email APIs",
-    questions:["Where do audience conversations/leads happen most (DMs, forms, comments, email)?", "Would you rather automate repurposing, lead follow-up, or content scheduling first?"]
+    questions:["Where do audience conversations/leads happen most (DMs, forms, comments, email)?","Would you rather automate repurposing, lead follow-up, or content scheduling first?"]
   },
-  {
-    id:"hr", name:"HR / Recruitment / Staffing",
+  { id:"hr", name:"HR / Recruitment / Staffing",
     keywords:["hire","hiring","candidate","candidates","recruit","recruiting","recruitment","resume","resumes","cv","job","applicant","applicants","interview","interviews","onboarding","employee","employees","staff","talent"],
     summary:"screening applicants, scheduling interviews, and onboarding new hires",
     verbs:["screen","shortlist","schedule","interview","onboard","notify","reject"],
-    leaks:["CVs piling up unread", "Interview scheduling back-and-forth", "New hires waiting on accounts/checklists"],
+    leaks:["CVs piling up unread","Interview scheduling back-and-forth","New hires waiting on accounts/checklists"],
     playbooks:[
       { name:"CV Intake & Criteria Scoring", flow:"email/form CV → extract skills/experience → score vs role → shortlist", out:"hours of screening cut to minutes" },
       { name:"Interview Scheduling Assistant", flow:"shortlisted → calendar slots → invite/reminder → feedback form", out:"zero scheduling ping-pong" },
@@ -257,14 +717,13 @@ const DOMAINS = [
       { name:"New-Hire Onboarding Flow", flow:"offer accepted → checklist → accounts/docs → kickoff notify", out:"consistent day-one setup" }
     ],
     stack:"n8n/Make + Airtable/Sheets + Gmail/Calendar + LLM scoring",
-    questions:["How do candidates apply now (email CVs, forms, WhatsApp)?", "Where is the bottleneck: screening CVs, scheduling interviews, or onboarding?"]
+    questions:["How do candidates apply now (email CVs, forms, WhatsApp)?","Where is the bottleneck: screening CVs, scheduling interviews, or onboarding?"]
   },
-  {
-    id:"hospitality", name:"Hospitality / Tourism / Hotels / Travel Agency",
+  { id:"hospitality", name:"Hospitality / Tourism / Hotels / Travel Agency",
     keywords:["hotel","guest","guests","booking","bookings","reservation","reservations","tourism","tour","tours","travel","airbnb","lodge","restaurant booking","checkin","checkout","safari","visa"],
     summary:"managing bookings, guest communication, check-ins, and tour inquiries",
     verbs:["book","confirm","checkin","checkout","upsell","remind","review"],
-    leaks:["Booking inquiries across WhatsApp/email/Instagram missed", "Manual check-in instructions & reminders", "No automated review/upsell after checkout"],
+    leaks:["Booking inquiries across WhatsApp/email/Instagram missed","Manual check-in instructions & reminders","No automated review/upsell after checkout"],
     playbooks:[
       { name:"Booking Inquiry & Availability Flow", flow:"inquiry → availability check → quote → deposit link", out:"convert inquiries faster" },
       { name:"Pre-Arrival & Check-in Guide", flow:"booking confirmed → directions/check-in details → reminder", out:"fewer guest questions at arrival" },
@@ -272,14 +731,13 @@ const DOMAINS = [
       { name:"Tour/Activity Concierge", flow:"guest asks activity → recommend options → book/notify guide", out:"extra revenue per stay" }
     ],
     stack:"n8n/Make + Sheets/PMS + WhatsApp/Gmail + payment links",
-    questions:["How do most bookings and guest questions come in today?", "Biggest gap: inquiry response speed, check-in info, or post-stay reviews?"]
+    questions:["How do most bookings and guest questions come in today?","Biggest gap: inquiry response speed, check-in info, or post-stay reviews?"]
   },
-  {
-    id:"construction", name:"Construction / Engineering / Contracting",
+  { id:"construction", name:"Construction / Engineering / Contracting",
     keywords:["construction","contractor","site","project","quotation","quote","materials","labor","cement","blueprint","engineer","renovation","plumbing","electrical","tender"],
     summary:"managing quotes, site materials, labor costs, and project updates",
     verbs:["quote","procure","build","track","invoice","inspect"],
-    leaks:["Material/labor costs not tracked per project", "Quotes & change orders slow to produce", "Client progress updates missing"],
+    leaks:["Material/labor costs not tracked per project","Quotes & change orders slow to produce","Client progress updates missing"],
     playbooks:[
       { name:"Site Material & Cost Tracker", flow:"delivery notes/receipts → project ledger → budget vs actual", out:"protect project margin" },
       { name:"Quote & Tender Generator", flow:"measurements/scope → priced template → PDF quote", out:"send quotes in hours, not days" },
@@ -287,14 +745,13 @@ const DOMAINS = [
       { name:"Labor & Attendance Sync", flow:"daily crew log → payroll summary", out:"accurate wages without paper" }
     ],
     stack:"n8n/Make + Sheets/Airtable + WhatsApp/Gmail + PDF generation",
-    questions:["How do you track project costs and worker attendance today?", "What causes the most delay or leakage: quotes, materials, or labor tracking?"]
+    questions:["How do you track project costs and worker attendance today?","What causes the most delay or leakage: quotes, materials, or labor tracking?"]
   },
-  {
-    id:"manufacturing", name:"Manufacturing / Factory / Inventory / Supply Chain",
+  { id:"manufacturing", name:"Manufacturing / Factory / Inventory / Supply Chain",
     keywords:["factory","manufacturing","production","inventory","warehouse","supply chain","raw material","raw materials","batch","quality","defect","machine","stock","orders","procurement"],
     summary:"production tracking, raw material stock, quality checks, and orders",
     verbs:["produce","manufacture","order","stock","inspect","ship","reorder"],
-    leaks:["Production counts on paper/clipboards", "Raw material stock-outs stall lines", "Quality defects found late"],
+    leaks:["Production counts on paper/clipboards","Raw material stock-outs stall lines","Quality defects found late"],
     playbooks:[
       { name:"Production Batch & Yield Tracker", flow:"input batch → output count → defect/waste log", out:"real daily yield & waste visibility" },
       { name:"Raw Material Reorder Alerts", flow:"stock threshold → supplier PO draft/alert", out:"no line stoppage" },
@@ -302,29 +759,27 @@ const DOMAINS = [
       { name:"Order-to-Dispatch Pipeline", flow:"customer order → production status → packing list → delivery update", out:"accurate delivery promises" }
     ],
     stack:"n8n/Make + PostgreSQL/Sheets + WhatsApp/Slack + barcode/forms",
-    questions:["How are production batches and raw material stock recorded right now?", "What is the biggest loss: downtime, waste/defects, or late dispatches?"]
+    questions:["How are production batches and raw material stock recorded right now?","What is the biggest loss: downtime, waste/defects, or late dispatches?"]
   },
-  {
-    id:"legal", name:"Legal / Professional Services / Consulting / Accounting Firms",
+  { id:"legal", name:"Legal / Professional Services / Consulting / Accounting Firms",
     keywords:["law","legal","lawyer","client","clients","matter","contract","contracts","intake","consulting","consultant","audit","accounting firm","proposal","compliance","case"],
     summary:"client intake, document collection, proposal follow-ups, and time billing",
     verbs:["intake","draft","review","bill","followup","schedule","comply"],
-    leaks:["Slow client intake & missing documents", "Proposal follow-ups forgotten", "Manual document summaries & deadlines"],
+    leaks:["Slow client intake & missing documents","Proposal follow-ups forgotten","Manual document summaries & deadlines"],
     playbooks:[
-      { name:"Client Intake & Conflict/Doc Checklist", flow:"inquiry form → collect docs → checklist status → assign matter", out:"start engagements cleanly" },
+      { name:"Client Intake & Doc Checklist", flow:"inquiry form → collect docs → checklist status → assign matter", out:"start engagements cleanly" },
       { name:"Contract/Doc Review Summarizer", flow:"upload doc → extract dates/clauses → summary + deadline calendar", out:"review hours reduced" },
       { name:"Proposal & Follow-up Sequence", flow:"proposal sent → follow-up reminders → acceptance/onboarding", out:"win more proposals" },
       { name:"Deadline & Compliance Reminders", flow:"matter dates → calendar/WhatsApp/email alerts", out:"zero missed filing/renewal dates" }
     ],
     stack:"n8n/Make + secure storage/Sheets + Gmail/Calendar + LLM summarization with human review",
-    questions:["Where do client documents and follow-ups live today (email, Drive, paper)?", "What leaks most: intake delays, proposal follow-ups, or deadline tracking?"]
+    questions:["Where do client documents and follow-ups live today (email, Drive, paper)?","What leaks most: intake delays, proposal follow-ups, or deadline tracking?"]
   },
-  {
-    id:"ngo", name:"Nonprofit / NGO / Grant & Field Ops",
+  { id:"ngo", name:"Nonprofit / NGO / Grant & Field Ops",
     keywords:["ngo","nonprofit","non-profit","grant","donor","donors","beneficiary","beneficiaries","field","community","program","programme","impact","monitoring","survey","volunteer","fundraising"],
     summary:"field data collection, beneficiary tracking, donor reporting, and grant deadlines",
     verbs:["collect","track","report","distribute","survey","remind"],
-    leaks:["Field data stuck on paper/offline sheets", "Donor/grant reports assembled manually each month", "Beneficiary follow-ups missed"],
+    leaks:["Field data stuck on paper/offline sheets","Donor/grant reports assembled manually each month","Beneficiary follow-ups missed"],
     playbooks:[
       { name:"Field Data → Central Dashboard", flow:"offline form/WhatsApp/Sheets → sync → clean summary", out:"real-time programme visibility" },
       { name:"Beneficiary Follow-up & Distribution Log", flow:"eligibility list → distribution record → follow-up reminder", out:"accountable, no double/missed support" },
@@ -332,14 +787,13 @@ const DOMAINS = [
       { name:"Impact Survey & Feedback Collector", flow:"SMS/WhatsApp survey → sentiment/score summary", out:"fast community feedback" }
     ],
     stack:"n8n/Make + Airtable/Sheets/Postgres + WhatsApp/SMS + LLM summary with human review",
-    questions:["How does field data reach your main office today?", "Biggest burden: collecting field data, beneficiary tracking, or donor reporting?"]
+    questions:["How does field data reach your main office today?","Biggest burden: collecting field data, beneficiary tracking, or donor reporting?"]
   },
-  {
-    id:"saas", name:"Tech / SaaS / Startups / Product Ops",
+  { id:"saas", name:"Tech / SaaS / Startups / Product Ops",
     keywords:["saas","startup","app","software","product","user","users","onboarding","trial","churn","bug","support","analytics","crm","billing","subscription","api"],
     summary:"user onboarding, trial conversion, bug/support triage, and usage reporting",
     verbs:["onboard","track","notify","triage","sync","report","convert"],
-    leaks:["Trial users stuck before activation", "Bug reports & feedback scattered in Slack/email", "Manual weekly metrics pull"],
+    leaks:["Trial users stuck before activation","Bug reports & feedback scattered in Slack/email","Manual weekly metrics pull"],
     playbooks:[
       { name:"Trial Activation Nudges", flow:"signup → step completion check → personalized nudge → CS alert", out:"higher trial-to-paid conversion" },
       { name:"Bug/Feedback Triage to Linear/Jira", flow:"Slack/form/email → classify severity → create ticket → notify owner", out:"faster engineering response" },
@@ -347,14 +801,13 @@ const DOMAINS = [
       { name:"Weekly Product Metrics Digest", flow:"DB/Stripe/PostHog → weekly summary to Slack", out:"no manual dashboard screenshots" }
     ],
     stack:"n8n/Make + Python/Node + Postgres/Supabase + Slack/Jira/Linear + Stripe APIs",
-    questions:["What's the biggest friction right now: onboarding activation, support/bug intake, or reporting?", "Which tools hold user/usage data today (Supabase, Postgres, Stripe, Sheets, CRM)?"]
+    questions:["What's the biggest friction right now: onboarding activation, support/bug intake, or reporting?","Which tools hold user/usage data today (Supabase, Postgres, Stripe, Sheets, CRM)?"]
   },
-  {
-    id:"automotive", name:"Automotive / Garage / Car Rental / Fleet Service",
+  { id:"automotive", name:"Automotive / Garage / Car Rental / Fleet Service",
     keywords:["garage","mechanic","car","cars","vehicle","vehicles","repair","spare parts","rental","car rental","oil","service","inspection","insurance claim","tow","battery","tyres"],
     summary:"booking repairs, parts inventory, rental handovers, and service reminders",
     verbs:["book","repair","service","rent","inspect","remind","track"],
-    leaks:["Service/rental bookings lost on phone/WhatsApp", "Parts stock unknown until needed", "Maintenance reminders missed"],
+    leaks:["Service/rental bookings lost on phone/WhatsApp","Parts stock unknown until needed","Maintenance reminders missed"],
     playbooks:[
       { name:"Repair Booking & Status Updates", flow:"request → diagnose slot → estimate → customer progress updates", out:"fewer 'is my car ready' calls" },
       { name:"Service Reminder Flow", flow:"mileage/date due → WhatsApp/SMS reminder → booking link", out:"repeat service revenue" },
@@ -362,14 +815,13 @@ const DOMAINS = [
       { name:"Rental Handover & Return Checklist", flow:"booking → ID/license check → handover form → return inspection", out:"cleaner rentals & fewer disputes" }
     ],
     stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS + forms",
-    questions:["How do customers book or request repairs/rentals today?", "What causes the most friction: bookings, parts stock, or service reminders?"]
+    questions:["How do customers book or request repairs/rentals today?","What causes the most friction: bookings, parts stock, or service reminders?"]
   },
-  {
-    id:"beauty", name:"Beauty / Salon / Spa / Wellness",
+  { id:"beauty", name:"Beauty / Salon / Spa / Wellness",
     keywords:["salon","spa","barber","beauty","hair","nails","massage","facial","stylist","appointment","bookings","clients","treatment","skincare"],
     summary:"appointment booking, reminders, repeat-client follow-ups, and inventory",
     verbs:["book","remind","upsell","track","rebook"],
-    leaks:["No-shows and double-bookings", "Empty slots from last-minute cancellations", "Clients not rebooked for regular treatments"],
+    leaks:["No-shows and double-bookings","Empty slots from last-minute cancellations","Clients not rebooked for regular treatments"],
     playbooks:[
       { name:"Booking & No-Show Reminder Flow", flow:"booking → confirmation → 24h reminder → reschedule if needed", out:"fewer empty chairs" },
       { name:"Waitlist & Cancellation Filler", flow:"cancellation → notify waitlist → fill slot", out:"protect daily revenue" },
@@ -377,14 +829,13 @@ const DOMAINS = [
       { name:"Product/Stock Alert", flow:"products used → low stock alert to owner", out:"never run out mid-service" }
     ],
     stack:"n8n/Make + Sheets/booking tool + WhatsApp/SMS",
-    questions:["How do clients book today (WhatsApp, calls, Instagram, walk-in)?", "What hurts more: no-shows, gaps from cancellations, or getting clients to rebook?"]
+    questions:["How do clients book today (WhatsApp, calls, Instagram, walk-in)?","What hurts more: no-shows, gaps from cancellations, or getting clients to rebook?"]
   },
-  {
-    id:"fitness", name:"Fitness / Gyms / Personal Training",
+  { id:"fitness", name:"Fitness / Gyms / Personal Training",
     keywords:["gym","fitness","trainer","training","workout","member","members","membership","class","classes","diet","coach","subscription","checkin"],
     summary:"membership follow-ups, class bookings, workout check-ins, and renewals",
     verbs:["book","remind","track","renew","coach"],
-    leaks:["Members fading away without renewal reminders", "Class capacity/attendance tracked manually", "Check-in progress forgotten"],
+    leaks:["Members fading away without renewal reminders","Class capacity/attendance tracked manually","Check-in progress forgotten"],
     playbooks:[
       { name:"Membership Renewal & Win-Back", flow:"expiry/inactivity trigger → reminder → offer → confirmation", out:"fewer churned members" },
       { name:"Class Booking & Capacity Alerts", flow:"signup → waitlist if full → reminder", out:"smooth class operations" },
@@ -392,14 +843,13 @@ const DOMAINS = [
       { name:"Trainer Progress Summary", flow:"workout log → weekly member update", out:"personalized feel at scale" }
     ],
     stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS",
-    questions:["How do you track memberships and class bookings today?", "Biggest leak: renewals, attendance, or client follow-up?"]
+    questions:["How do you track memberships and class bookings today?","Biggest leak: renewals, attendance, or client follow-up?"]
   },
-  {
-    id:"restaurant", name:"Restaurants / Food Delivery / Catering",
+  { id:"restaurant", name:"Restaurants / Food Delivery / Catering",
     keywords:["restaurant","food","menu","order","orders","delivery","kitchen","chef","catering","table","reservation","takeaway","waiter","meal","cafe"],
     summary:"order intake, kitchen tickets, delivery coordination, and reservations",
     verbs:["order","cook","deliver","reserve","notify","track"],
-    leaks:["Orders scattered across WhatsApp/calls/platforms", "Kitchen tickets/prep mistakes", "Repeat customers not followed up"],
+    leaks:["Orders scattered across WhatsApp/calls/platforms","Kitchen tickets/prep mistakes","Repeat customers not followed up"],
     playbooks:[
       { name:"Multi-Channel Order Aggregator", flow:"WhatsApp/website/phone order → standardized ticket → kitchen", out:"fewer missed or wrong orders" },
       { name:"Delivery Dispatch & Status", flow:"order ready → assign rider → customer ETA alert", out:"hotter food, fewer complaints" },
@@ -407,14 +857,13 @@ const DOMAINS = [
       { name:"Regulars & Catering Follow-Up", flow:"repeat order trigger → loyalty offer / catering pitch", out:"more repeat revenue" }
     ],
     stack:"n8n/Make + Sheets/POS + WhatsApp/SMS + delivery APIs",
-    questions:["Where do most orders come from today (WhatsApp, walk-in, phone, delivery apps)?", "What breaks most: order accuracy, delivery updates, or reservations?"]
+    questions:["Where do most orders come from today (WhatsApp, walk-in, phone, delivery apps)?","What breaks most: order accuracy, delivery updates, or reservations?"]
   },
-  {
-    id:"insurance", name:"Insurance / Claims / Brokers",
+  { id:"insurance", name:"Insurance / Claims / Brokers",
     keywords:["insurance","claim","claims","policy","policies","broker","underwriting","premium","renewal","quote","client","coverage"],
     summary:"quote intake, policy renewals, claim document collection, and status updates",
     verbs:["quote","claim","renew","verify","notify","track"],
-    leaks:["Slow claim doc collection & status updates", "Renewals missed", "Quote requests sitting in inboxes"],
+    leaks:["Slow claim doc collection & status updates","Renewals missed","Quote requests sitting in inboxes"],
     playbooks:[
       { name:"Claim Intake & Doc Checklist", flow:"claim report → collect photos/forms → checklist → adjuster queue", out:"faster settlement turnaround" },
       { name:"Policy Renewal Reminder", flow:"expiry date → client reminder → renewal confirm", out:"higher retention" },
@@ -422,14 +871,13 @@ const DOMAINS = [
       { name:"Claim Status Updates", flow:"status change → automatic SMS/email to client", out:"fewer status calls" }
     ],
     stack:"n8n/Make + secure forms/Sheets + WhatsApp/Gmail",
-    questions:["How do claim documents and renewal dates get tracked today?", "Biggest pain: claim intake, renewal reminders, or status updates?"]
+    questions:["How do claim documents and renewal dates get tracked today?","Biggest pain: claim intake, renewal reminders, or status updates?"]
   },
-  {
-    id:"media", name:"Media / Podcasting / Video Production / Publishing",
+  { id:"media", name:"Media / Podcasting / Video Production / Publishing",
     keywords:["podcast","video","youtube","production","editing","studio","episode","guest","sponsor","newsletter","publisher","shoot","clip"],
     summary:"guest booking, episode workflows, clip distribution, and sponsor follow-ups",
     verbs:["record","edit","publish","clip","book","notify"],
-    leaks:["Guest scheduling/reminders manual", "Episodes not clipped/distributed consistently", "Sponsor deliverables tracked loosely"],
+    leaks:["Guest scheduling/reminders manual","Episodes not clipped/distributed consistently","Sponsor deliverables tracked loosely"],
     playbooks:[
       { name:"Guest Booking & Prep Flow", flow:"invite → calendar → reminder + questions → publish checklist", out:"no missed recordings" },
       { name:"Episode → Clips & Posts", flow:"upload/transcript → highlight clips + captions + schedule", out:"consistent multi-platform distribution" },
@@ -437,14 +885,13 @@ const DOMAINS = [
       { name:"Media Kit & Inbound Inquiry Bot", flow:"sponsor/guest inquiry → send kit → qualify → calendar", out:"faster inbound conversion" }
     ],
     stack:"Make/n8n + Drive/Notion/Sheets + LLM transcription/clipping + social schedulers",
-    questions:["What stage eats the most time: guest booking, editing/repurposing, or sponsor reporting?", "Where do guests and sponsors reach you today?"]
+    questions:["What stage eats the most time: guest booking, editing/repurposing, or sponsor reporting?","Where do guests and sponsors reach you today?"]
   },
-  {
-    id:"agency", name:"Freelance Agency / Creative Studio / Web Dev",
+  { id:"agency", name:"Freelance Agency / Creative Studio / Web Dev",
     keywords:["agency","freelance","freelancer","client","clients","proposal","scope","project","invoice","retainer","design","dev","web","marketing agency","deliverable"],
     summary:"lead intake, proposals, onboarding, project updates, and invoice chasing",
     verbs:["pitch","propose","onboard","deliver","invoice","followup"],
-    leaks:["Leads sit in inbox/DMs before getting a proposal", "Client onboarding & file collection repetitive", "Late invoices & scope creep"],
+    leaks:["Leads sit in inbox/DMs before getting a proposal","Client onboarding & file collection repetitive","Late invoices & scope creep"],
     playbooks:[
       { name:"Lead → Proposal Pipeline", flow:"inquiry form → qualify → proposal template → follow-up reminders", out:"close more without admin drag" },
       { name:"Client Onboarding Portal Flow", flow:"contract signed → intake form → Drive folder → kickoff tasks", out:"start projects in minutes" },
@@ -452,14 +899,13 @@ const DOMAINS = [
       { name:"Invoice & Retainer Reminder", flow:"due/renewal date → reminder → receipt log", out:"smoother cashflow" }
     ],
     stack:"n8n/Make + Notion/Airtable + Gmail/Slack + Stripe/PDF",
-    questions:["Where do new clients and project files come from today?", "Most painful admin: proposals, onboarding, revisions, or invoices?"]
+    questions:["Where do new clients and project files come from today?","Most painful admin: proposals, onboarding, revisions, or invoices?"]
   },
-  {
-    id:"energy", name:"Energy / Solar / Utilities / Field Service",
+  { id:"energy", name:"Energy / Solar / Utilities / Field Service",
     keywords:["solar","energy","panel","panels","battery","electricity","utility","power","installation","maintenance","meter","grid","generator","fuel"],
     summary:"site surveys, installation scheduling, maintenance reminders, and billing",
     verbs:["survey","install","maintain","monitor","bill","dispatch"],
-    leaks:["Installation/survey scheduling via calls", "Maintenance check-ins missed", "Consumption/billing data scattered"],
+    leaks:["Installation/survey scheduling via calls","Maintenance check-ins missed","Consumption/billing data scattered"],
     playbooks:[
       { name:"Site Survey & Install Scheduler", flow:"inquiry → survey checklist → crew calendar → customer confirmation", out:"shorter sales-to-install cycle" },
       { name:"Maintenance & Fault Dispatch", flow:"customer fault report → priority → technician assignment → status", out:"faster uptime" },
@@ -467,14 +913,13 @@ const DOMAINS = [
       { name:"Warranty & Service Reminder", flow:"install date → periodic check reminder", out:"recurring service revenue" }
     ],
     stack:"n8n/Make + Sheets/Postgres + WhatsApp/SMS + field forms",
-    questions:["How are surveys, installs, and maintenance checks scheduled today?", "Biggest gap: scheduling, fault dispatch, or billing/usage reporting?"]
+    questions:["How are surveys, installs, and maintenance checks scheduled today?","Biggest gap: scheduling, fault dispatch, or billing/usage reporting?"]
   },
-  {
-    id:"telecom", name:"Telecom / ISP / Mobile Agents",
+  { id:"telecom", name:"Telecom / ISP / Mobile Agents",
     keywords:["telecom","isp","internet","wifi","router","sim","airtime","data bundle","agent","agents","subscriber","subscribers","ticket","outage","installation"],
     summary:"subscriber onboarding, outage alerts, agent commissions, and support triage",
     verbs:["activate","install","alert","triage","credit","reconcile"],
-    leaks:["Outage complaints overwhelming WhatsApp/calls", "Agent commissions reconciled manually", "Subscriber renewals/expiry missed"],
+    leaks:["Outage complaints overwhelming WhatsApp/calls","Agent commissions reconciled manually","Subscriber renewals/expiry missed"],
     playbooks:[
       { name:"Outage & Support Triage", flow:"complaint → area check → ticket → technician/status update", out:"faster outage resolution" },
       { name:"Renewal & Bundle Expiry Alerts", flow:"expiry date → SMS/WhatsApp reminder → renewal link", out:"reduce churn" },
@@ -482,14 +927,13 @@ const DOMAINS = [
       { name:"Installation Scheduling", flow:"new subscriber → slot → technician route → activation", out:"faster time-to-connect" }
     ],
     stack:"n8n/Make + Postgres/Sheets + SMS/WhatsApp + billing/API",
-    questions:["How are subscriber issues and installations tracked today?", "What hurts most: support/outages, renewals, or agent commissions?"]
+    questions:["How are subscriber issues and installations tracked today?","What hurts most: support/outages, renewals, or agent commissions?"]
   },
-  {
-    id:"government", name:"Government / Public Sector / Community Services",
+  { id:"government", name:"Government / Public Sector / Community Services",
     keywords:["government","public","council","district","municipality","citizen","citizens","permit","license","tax","complaint","service request","application","registry"],
     summary:"citizen requests, permit intake, complaint routing, and status notifications",
     verbs:["apply","approve","route","notify","track","verify"],
-    leaks:["Paper/email applications lost or delayed", "Citizens calling for status updates", "Manual monthly reporting"],
+    leaks:["Paper/email applications lost or delayed","Citizens calling for status updates","Manual monthly reporting"],
     playbooks:[
       { name:"Citizen Request & Permit Intake", flow:"online/form intake → completeness check → department queue", out:"faster service delivery" },
       { name:"Status Notification Flow", flow:"application stage change → SMS/email citizen", out:"fewer walk-ins/calls" },
@@ -497,14 +941,13 @@ const DOMAINS = [
       { name:"Monthly Service Report", flow:"case data → volume/time metrics → summary", out:"clean reporting" }
     ],
     stack:"n8n/Make + Postgres/Sheets + SMS/Email",
-    questions:["How do citizens submit requests or applications today?", "Where is the delay: intake, routing, or status updates?"]
+    questions:["How do citizens submit requests or applications today?","Where is the delay: intake, routing, or status updates?"]
   },
-  {
-    id:"events", name:"Events / Weddings / Conference Planning",
+  { id:"events", name:"Events / Weddings / Conference Planning",
     keywords:["event","events","wedding","weddings","conference","venue","guest","guests","rsvp","vendor","vendors","ticket","tickets","catering","decor","schedule"],
     summary:"RSVPs, vendor coordination, guest communication, and schedules",
     verbs:["invite","rsvp","coordinate","schedule","remind","invoice"],
-    leaks:["RSVPs scattered across WhatsApp/calls", "Vendor payments & timelines tracked loosely", "Guest reminders sent manually"],
+    leaks:["RSVPs scattered across WhatsApp/calls","Vendor payments & timelines tracked loosely","Guest reminders sent manually"],
     playbooks:[
       { name:"RSVP & Guest List Manager", flow:"invite link → RSVP → meal/seat count → reminder", out:"accurate headcounts effortlessly" },
       { name:"Vendor Checklist & Payment Tracker", flow:"vendor status → deposit/due alerts → day-of timeline", out:"no vendor surprises" },
@@ -512,11 +955,11 @@ const DOMAINS = [
       { name:"Post-Event Photos & Feedback", flow:"thank-you → gallery link → feedback survey", out:"more referrals" }
     ],
     stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS + forms",
-    questions:["How do you currently manage RSVPs and vendor timelines?", "Biggest chaos: guest tracking, vendor payments, or schedule reminders?"]
+    questions:["How do you currently manage RSVPs and vendor timelines?","Biggest chaos: guest tracking, vendor payments, or schedule reminders?"]
   }
 ];
 
-/* ---------- Core KB about Aaron (strict tag matching) ---------- */
+/* ---------- Core KB about Aaron ---------- */
 const KB = [
   { tags:["who is aaron","about aaron","bio","background","yourself","profile","introduce"], ans:
     "Aaron Rumenera is an Automation Systems Engineer based in Kigali, Rwanda (UTC+2).\nHe builds deterministic automation pipelines connecting forms, inboxes, documents, databases, APIs, and LLMs.\nBackground spans AI automation (n8n, Make, Zapier, Python, Node, SQL, RAG) and operations/compliance (KYC & Fraud at U.S. Bank, iGaming support at WeDoSupport, tech support at Kaksi Group).\nCurrently studying BSc Informatics at Mount Kenya University." },
@@ -661,8 +1104,8 @@ const DEFAULT_CHIPS = [
   { label:"Contact Aaron", value:"How do I contact Aaron?" }
 ];
 
-/* ---------- Empathy + Explainability Composer ---------- */
-function empathyLine(pain, domain, raw){
+/* ---------- Empathy + Explainability ---------- */
+function empathyLine(pain, domain){
   if(pain){
     return `That sounds like a real headache when it's done manually. Good news: the exact process you described is very automatable.`;
   }
@@ -672,13 +1115,13 @@ function empathyLine(pain, domain, raw){
   return `Let's look at this together.`;
 }
 
-function explainMapping(domain, matched, verbs, raw){
+function explainMapping(domain, matched, verbs){
   const kwPart = matched.length ? `you mentioned "${matched.slice(0,5).join(', ')}"` : `you described a workflow in ${domain.name}`;
   const verbPart = verbs.length ? ` (steps: ${verbs.join(' → ')})` : '';
   return `Why I mapped this: ${kwPart}${verbPart} → ${domain.summary}.`;
 }
 
-/* ---------- Stage 1: Domain Exploration (Leaks + 1 Focused Question) ---------- */
+/* ---------- Stage 1: Domain Exploration ---------- */
 function composeDomainExplore(domain, raw, matched, verbs, pain){
   session.mode = "domain_explore";
   session.domain = domain;
@@ -687,11 +1130,11 @@ function composeDomainExplore(domain, raw, matched, verbs, pain){
   session.detectedVerbs = verbs;
   session.painDetected = pain;
 
-  const rationale = explainMapping(domain, matched, verbs, raw);
+  const rationale = explainMapping(domain, matched, verbs);
   session.lastRationale = rationale;
 
   const out = [];
-  out.push(empathyLine(pain, domain, raw));
+  out.push(empathyLine(pain, domain));
   out.push(`I read this as ${domain.name.toLowerCase()} — ${domain.summary}.`);
   out.push(rationale);
   out.push("");
@@ -711,19 +1154,19 @@ function composeDomainExplore(domain, raw, matched, verbs, pain){
   return out.join("\n");
 }
 
-/* ---------- Stage 2: Playbook Recommendation + 1 Follow-up ---------- */
+/* ---------- Stage 2: Playbook Recommendation ---------- */
 function composePlaybookStage(domain, chosenText, pain){
   session.mode = "diagnostic";
   session.bottleneck = chosenText || "main manual bottleneck";
 
-  const pb = domain.playbooks[0];
+  const pb = session.playbook || domain.playbooks[0];
   session.playbook = pb;
 
   const rationale = `Why this build: you pointed to "${session.bottleneck.slice(0,90)}" → in ${domain.name.toLowerCase()}, that maps directly to ${pb.name} (${pb.flow}).`;
   session.lastRationale = rationale;
 
   const out = [];
-  out.push(empathyLine(pain || true, domain, chosenText));
+  out.push(empathyLine(pain || true, domain));
   out.push(rationale);
   out.push("");
   out.push(`Recommended build: ${pb.name}`);
@@ -743,7 +1186,7 @@ function composePlaybookStage(domain, chosenText, pain){
   return out.join("\n");
 }
 
-/* ---------- Show All 4 Playbooks ---------- */
+/* ---------- Show All Playbooks ---------- */
 function composeAllPlaybooks(domain){
   const out = [];
   out.push(`Here are the 4 builds Aaron can ship for ${domain.name.toLowerCase()}:`);
@@ -765,7 +1208,7 @@ function composeAllPlaybooks(domain){
   return out.join("\n");
 }
 
-/* ---------- Stage 3: Project Brief + mailto Handoff ---------- */
+/* ---------- Stage 3: Project Brief + mailto ---------- */
 function composeBrief(extraInfo){
   const d = session.domain;
   const goal = d ? `${d.name} — ${session.rawDescription}` : (session.rawDescription || session.bottleneck || "Custom automation request");
@@ -810,7 +1253,7 @@ function composeBrief(extraInfo){
   return out.join("\n");
 }
 
-/* ---------- Transparent Uncertainty / Human Handoff ---------- */
+/* ---------- Transparent Handoff ---------- */
 function composeHandoff(reasonText){
   session.mode = "handoff";
   const q = reasonText || session.rawDescription || "General question";
@@ -833,7 +1276,7 @@ function composeHandoff(reasonText){
 }
 
 /* ---------- Guided `start` Flow ---------- */
-const discovery = { active:false, step:0, data:{ goal:'', tools:'', pain:'' } };
+const discovery = { active:false, step:0, data:{ goal:'', tools:'' } };
 function startDiscovery(){
   discovery.active = true; discovery.step = 1;
   session.mode = "scoping";
@@ -885,7 +1328,6 @@ function processUserInput(q){
   const lower = q.toLowerCase().trim();
   const pain = detectPain(q);
 
-  // Global utility commands
   if(lower === 'play'){ startReactionGame(); return; }
   if(lower === 'theme'){ cycleTheme(); return; }
   if(lower === 'help' || lower === '?'){
@@ -915,10 +1357,8 @@ function processUserInput(q){
     startDiscovery(); return;
   }
 
-  // If in discovery mode, route there
   if(discovery.active){ handleDiscoveryInput(q); return; }
 
-  // Brief shortcut inside an active domain
   if((lower === 'brief' || lower.includes('make a brief') || lower.includes('email aaron')) && session.domain){
     appendLine(composeBrief(), 'ai');
     return;
@@ -930,15 +1370,11 @@ function processUserInput(q){
     }
   }
 
-  // Domain follow-up flow: if user just gave bottleneck/tools after domain_explore/diagnostic
   if(session.domain && (session.mode === "domain_explore" || session.mode === "diagnostic")){
-    // Check if they picked a leak / answered diagnostic vs asked an unrelated KB question
     const kbCheck = scoreKB(q);
     const isUnrelatedKB = kbCheck.best && kbCheck.bestScore >= 5 && /(aaron|rate|price|contact|certif|education|language|location|shipped|experience|bank)/i.test(q);
     if(!isUnrelatedKB){
       if(session.mode === "domain_explore"){
-        // They answered which leak hurts / bottleneck
-        // Pick matching playbook if possible
         const idx = /leak #?2|second|2\b/i.test(q) ? 1 : (/leak #?3|third|3\b/i.test(q) ? 2 : 0);
         session.playbook = session.domain.playbooks[idx] || session.domain.playbooks[0];
         const text = composePlaybookStage(session.domain, q, pain);
@@ -946,27 +1382,18 @@ function processUserInput(q){
         return;
       }
       if(session.mode === "diagnostic"){
-        // Second follow-up answer -> produce brief
         appendLine(composeBrief("Current tool/process: " + q), 'ai');
         return;
       }
     }
   }
 
-  // Direct "why" / explain request
-  if(lower.startsWith('why ')){
-    appendLine("Let me map that cleanly for you.", 'ai');
-  }
-
-  // Detect domain from free text
   const { domain, score: dScore, matched } = detectDomain(q);
   const verbs = detectVerbs(q, domain);
   const kbMatch = scoreKB(q);
 
-  // 1) If strong domain signal (business/process description)
   const businessCue = /(business|farm|fatten|buy|sell|shop|store|company|clinic|school|clients|customers|orders|process|invoice|tenant|guest|patient|driver|students|members|sites?|projects?)/i.test(q);
   if(domain && (dScore >= 3 || (dScore >= 1 && businessCue))){
-    // If they are just asking a pure Aaron factual question, KB wins
     if(kbMatch.best && kbMatch.bestScore >= 7 && /(aaron|his|certif|experience|bank|resume|cv)/i.test(q)){
       appendLine(kbMatch.best.ans, 'ai');
       return;
@@ -976,7 +1403,6 @@ function processUserInput(q){
     return;
   }
 
-  // 2) Strong KB match about Aaron
   if(kbMatch.best && kbMatch.bestScore >= 4){
     session.lowConfStreak = 0;
     appendLine(kbMatch.best.ans, 'ai');
@@ -991,10 +1417,8 @@ function processUserInput(q){
     return;
   }
 
-  // 3) Soft domain or direct project intent
   if(/(i want|i need|we need|build me|automate our|automate my|quote for|hire aaron|my business|i run a|we run a)/i.test(q)){
     startDiscovery();
-    input.value = q; // prefill? No, we already logged q; let startDiscovery ask tools instead
     discovery.data.goal = q;
     discovery.step = 2;
     appendLine(`Got it — noted: "${q}"`, 'ai');
@@ -1002,7 +1426,6 @@ function processUserInput(q){
     return;
   }
 
-  // 4) Transparent uncertainty + handoff (never dump Inbox Triage/location)
   session.lowConfStreak++;
   appendLine(composeHandoff(q), 'ai');
 }
@@ -1015,8 +1438,6 @@ function resetSession(){
   session.detectedVerbs = [];
   session.painDetected = false;
   session.bottleneck = "";
-  session.currentTool = "";
-  session.timeline = "";
   session.playbook = null;
   session.lowConfStreak = 0;
   discovery.active = false;
@@ -1110,3 +1531,5 @@ if(location.hash){
   if(document.getElementById('panel-' + name)) openPanel(name);
 }
 </script>
+</body>
+</html>
