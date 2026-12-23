@@ -4,7 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <title>Aaron Rumenera — Automation Systems Engineer</title>
-<meta name="description" content="Aaron Rumenera builds production automation systems in Kigali, Rwanda. n8n, Make, Zapier, Python, Node, SQL, RAG, and document intelligence." />
+<meta name="description" content="Aaron Rumenera builds production automation systems. n8n, Make, Zapier, Python, Node, SQL, RAG, and document intelligence." />
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230a120e'/%3E%3Ctext x='32' y='43' font-family='Arial Black,Arial,sans-serif' font-size='27' font-weight='900' text-anchor='middle' fill='%23b8ff5c'%3EWOO%3C/text%3E%3C/svg%3E" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -215,8 +215,8 @@
           </p>
           <div class="meta-row">
             <span class="meta-pill"><b>●</b> available for builds &amp; audits</span>
-            <span class="meta-pill">remote-first · Kigali (UTC+2)</span>
-            <span class="meta-pill">English · French (B2) · Kinyarwanda · Kirundi</span>
+            <span class="meta-pill">remote-first</span>
+            <span class="meta-pill">English · French (B2)</span>
           </div>
           <div class="cta-row">
             <button class="btn btn-primary" onclick="openPanel('work')">See the work →</button>
@@ -485,33 +485,23 @@
 </div>
 
 <footer>
-  <div>© <span id="year"></span> Aaron Rumenera — Kigali, RW</div>
+  <div>© <span id="year"></span> Aaron Rumenera</div>
   <div>single static file · GitHub Pages · zero build step</div>
 </footer>
 
 <script>
 /* ============================================================
-   REGRESSION CHECKLIST (run before any future deploy):
-   1. "i own 500 buildings in the major city"
-      → acknowledges real-estate portfolio + asks what to automate
-   2. "what can aaron build that will help with the 500 buildings management"
-      → gives real-estate portfolio builds (not generic list)
-   3. "i have an eggs business with 50 employees"
-      → acknowledges egg business + 50 employees, asks goal
-   4. "i buy skinny cows, grow them fat, and sell them"
-      → acknowledges cattle/livestock, asks goal
-   5. "examples" (with context)
-      → shows 3–4 domain builds
-   6. "i want to automate invoice chasing"
-      → acknowledges goal, asks 1 scoping question
-   7. "who is aaron" / "certifications" / "rates" / "contact"
-      → factual KB answers
-   8. "can i trust him"
-      → reliability/KYC background answer
-   9. "what can aaron build?" (no context)
-      → general capabilities list
-   10. "brief"
-      → pre-filled mailto to aaronrumenera07@gmail.com
+   REGRESSION CHECKLIST:
+   1. "i own 500 buildings in the major city" → acknowledges real estate portfolio + asks goal
+   2. "what can aaron build that will help with the 500 buildings management" → real-estate examples
+   3. "i have an eggs business with 50 employees" → acknowledges egg business + 50 employees
+   4. "i buy skinny cows, grow them fat, and sell them" → acknowledges cattle/livestock
+   5. "examples" (with context) → 3–4 domain builds
+   6. "i want to automate invoice chasing" → acknowledges goal, asks scoping question
+   7. "who is aaron" / "certifications" / "rates" / "contact" → factual KB
+   8. "can i trust him" → reliability/KYC background answer
+   9. "what can aaron build?" (no context) → general capabilities
+   10. "brief" → mailto brief
    ============================================================ */
 
 /* ============ TABS ============ */
@@ -541,9 +531,7 @@ const bootEl = document.getElementById('bootLine');
 function cycleBoot(){ bootEl.textContent = bootTexts[bootIdx % bootTexts.length]; bootIdx++; }
 cycleBoot(); setInterval(cycleBoot, 2800);
 
-/* ============================================================
-   WOO ENGINE — ACKNOWLEDGE FIRST + STEM/SYNONYM + CONTEXT
-   ============================================================ */
+/* ============ WOO ENGINE ============ */
 const body = document.getElementById('termBody');
 const input = document.getElementById('termInput');
 const chipsEl = document.getElementById('termChips');
@@ -552,7 +540,6 @@ document.getElementById('year').textContent = new Date().getFullYear();
 const ENDPOINT = "";
 const AARON_EMAIL = "aaronrumenera07@gmail.com";
 
-/* ---------- Stopwords ---------- */
 const STOP = new Set([
   "can","could","would","should","do","does","did","is","are","was","were","be","been","being",
   "a","an","the","to","for","of","in","on","at","with","about","from","by","as","into","over",
@@ -564,7 +551,6 @@ const STOP = new Set([
   "help","use","using","used","get","make","one","two","big","major"
 ]);
 
-/* ---------- Stem + Synonym normalization ---------- */
 const SYNONYMS = {
   building:"property", buildings:"property", facility:"property", facilities:"property",
   units:"property", unit:"property", apartment:"property", apartments:"property",
@@ -606,9 +592,8 @@ function normalizeTokens(str){
   });
 }
 
-/* ---------- Session State ---------- */
 const session = {
-  mode: "idle",           // idle | awaiting_goal | awaiting_details | examples_shown | brief_ready | handoff
+  mode: "idle",
   pendingDomain: null,
   rawDescription: "",
   scaleCue: "",
@@ -1080,18 +1065,18 @@ const DOMAINS = [
   }
 ];
 
-/* ---------- KB about Aaron ---------- */
+/* ---------- KB about Aaron (location, phone, extra languages removed) ---------- */
 const KB = [
   { tags:["who is aaron","about aaron","bio","background","yourself","profile","introduce"], ans:
-    "Aaron Rumenera is an Automation Systems Engineer based in Kigali, Rwanda (UTC+2).\nHe builds deterministic automation pipelines connecting forms, inboxes, documents, databases, APIs, and LLMs.\nBackground spans AI automation (n8n, Make, Zapier, Python, Node, SQL, RAG) and operations/compliance (KYC & Fraud at U.S. Bank, iGaming support at WeDoSupport, tech support at Kaksi Group).\nCurrently studying BSc Informatics at Mount Kenya University." },
+    "Aaron Rumenera is an Automation Systems Engineer.\nHe builds deterministic automation pipelines connecting forms, inboxes, documents, databases, APIs, and LLMs.\nBackground spans AI automation (n8n, Make, Zapier, Python, Node, SQL, RAG) and operations/compliance (KYC & Fraud at U.S. Bank, iGaming support at WeDoSupport, tech support at Kaksi Group).\nCurrently studying BSc Informatics at Mount Kenya University." },
   { tags:["career","work history","experience","jobs","u s bank","us bank","kyc","fraud officer","wedosupport","kaksi"], ans:
     "Aaron's career combines compliance/operations with automation:\n• KYC & Fraud Officer — U.S. Bank (Remote, 2025): identity verification, CDD, compliance docs, risk escalations.\n• Customer Support Specialist — WeDoSupport Ltd (Remote, 2023–2024): live chat/email support, payment disputes, fraud escalation.\n• Customer Service Agent — Kaksi Group Ltd (Nairobi, 2023): technical troubleshooting.\n• AI Automation Engineer — Independent/Contract (2023–Present): production n8n/Make/Zapier/RAG pipelines." },
   { tags:["education","university","degree","informatics","mount kenya","study","student"], ans:
     "Aaron is pursuing a BSc in Informatics at Mount Kenya University (2025–present), alongside hands-on automation engineering." },
-  { tags:["language","languages","french","kinyarwanda","kirundi","english","multilingual"], ans:
-    "Aaron speaks: English (first), French (B2), Kinyarwanda (native), Kirundi (fluent). Useful for multilingual routing and EMEA/African workflows." },
-  { tags:["location","based","timezone","kigali","rwanda","poland","poznan","remote"], ans:
-    "Aaron is based in Kigali, Rwanda (CAT / UTC+2), with prior remote work from Poznan, Poland. Remote-first, overlapping with EMEA and most of the US day." },
+  { tags:["language","languages","french","english","multilingual"], ans:
+    "Aaron speaks English and French (B2 Upper Intermediate). Useful for English/French client communication and bilingual support workflows." },
+  { tags:["location","based","timezone","remote","where is aaron"], ans:
+    "Aaron works remote-first. Location details are not published here — contact him directly for timezone/availability." },
   { tags:["certification","certifications","certificates","zapier","n8n academy","n8n102","jumpstart","basic zaps","intermediate zaps"], ans:
     "Verified certifications:\n• n8n Academy N8N102 — Integrations: APIs & Connected Workflows (Oct 2026, ID 9e61f700320f4a67b3188f8359285419)\n• Zapier Academy — Building Intermediate Zaps (Nov 2026, ID 3C1FF084)\n• Zapier Academy — Building Basic Zaps (Nov 2026, ID EE8C6403)\n• Zapier Academy — Jumpstart (Nov 2026, ID B101BC93)" },
   { tags:["lead router","lead intake","lead qualifier","crm slack","lead automation"], ans:
@@ -1128,17 +1113,16 @@ const KB = [
     "Typical timelines:\n• Simple workflow: 3–5 days\n• Multi-step LLM/RAG build: 1–2 weeks\n• Audit: 2–3 days\nA concrete date is written in the scope doc." },
   { tags:["handover","after build","ownership","maintain","runbook","documentation"], ans:
     "Handover includes: exported workflow JSON/code, documented env vars, README + runbook, optional 30-day support window." },
-  { tags:["contact","email","reach","hire","linkedin","github","website","cv","resume","talk","phone"], ans:
-    "Contact Aaron:\n• Email: aaronrumenera07@gmail.com\n• Phone: +48 729 532 909\n• Website: https://aaron90210.github.io\n• GitHub: https://github.com/Aaron90210\n• LinkedIn: https://www.linkedin.com/in/aaron-rumenera-2b5a401aa\nResponse usually under 24h." },
+  { tags:["contact","email","reach","hire","linkedin","github","website","cv","resume","talk"], ans:
+    "Contact Aaron:\n• Email: aaronrumenera07@gmail.com\n• Website: https://aaron90210.github.io\n• GitHub: https://github.com/Aaron90210\n• LinkedIn: https://www.linkedin.com/in/aaron-rumenera-2b5a401aa\nResponse usually under 24h." },
   { tags:["available","availability","start date","open to","full time","contract","freelance"], ans:
-    "Aaron is open to contract automation builds, fixed-scope audits, and full-time remote AI/automation engineering roles. Based in Kigali (UTC+2)." },
+    "Aaron is open to contract automation builds, fixed-scope audits, and full-time remote AI/automation engineering roles." },
   { tags:["help","commands","what can you do","how to use"], ans:
     "I am WOO, Aaron's assistant.\n• Tell me what you want to automate or improve and I'll help scope it for Aaron.\n• Ask about Aaron's career, certifications, stack, or shipped work.\n• Type 'examples' if you want ideas of what Aaron can build.\n• Type 'start' for a short project brief · 'brief' to prepare an email to Aaron · 'human' for handoff.\n• Type 'why' to see reasoning · 'play' for a game · 'theme' to cycle colors." },
   { tags:["hello","hi","hey","yo","morning","greetings"], ans:
     "Hi — WOO here. Tell me what you'd like help with, or ask about Aaron's background, shipped projects, and certifications." }
 ];
 
-/* ---------- Scoring with normalized tokens ---------- */
 function scoreKB(query){
   const qTokens = normalizeTokens(query);
   const qSet = new Set(qTokens);
@@ -1193,11 +1177,6 @@ function detectScaleCue(query){
   return "";
 }
 
-function detectPain(query){
-  return /(manual|excel|spreadsheet|paper|late|lost|forget|chaos|messy|tired|chase|hard|broken|slow|leak|lose|losing|stuck|overwhelm|headache|pain|repeat)/i.test(query);
-}
-
-/* ---------- Chips ---------- */
 function setChips(list){
   if(!chipsEl) return;
   chipsEl.innerHTML = '';
@@ -1221,7 +1200,6 @@ const DEFAULT_CHIPS = [
   { label:"Contact Aaron", value:"How do I contact Aaron?" }
 ];
 
-/* ---------- Neutral Summary ---------- */
 function summarizeBusinessNeutral(raw, domain, scaleCue){
   if(domain && domain.id === "realestate") return `a real estate / property portfolio${scaleCue ? " with " + scaleCue : ""}`;
   if(domain && domain.id === "poultry_eggs") return `an egg/poultry business${scaleCue ? " with " + scaleCue : ""}`;
@@ -1230,7 +1208,6 @@ function summarizeBusinessNeutral(raw, domain, scaleCue){
   return `that process${scaleCue ? " (" + scaleCue + ")" : ""}`;
 }
 
-/* ---------- Acknowledge-First ---------- */
 function acknowledgeBusiness(raw, domain, scaleCue){
   session.mode = "awaiting_goal";
   session.pendingDomain = domain;
@@ -1250,7 +1227,6 @@ function acknowledgeBusiness(raw, domain, scaleCue){
   return `Got it — ${desc}.\nWhat would you like Aaron to help you automate or improve?`;
 }
 
-/* ---------- Examples (context-first, capped) ---------- */
 function composeExamples(domain){
   if(!domain){
     return "Tell me a bit about your business or process first, or ask about Aaron's shipped projects and capabilities.";
@@ -1281,7 +1257,6 @@ function composeExamples(domain){
   return out.join("\n");
 }
 
-/* ---------- Stated Goal ---------- */
 function handleStatedGoal(q){
   session.userGoal = q;
   session.mode = "awaiting_details";
@@ -1327,7 +1302,6 @@ function handleStatedGoal(q){
   return out.join("\n");
 }
 
-/* ---------- Brief + mailto ---------- */
 function composeBrief(extraInfo){
   const d = session.pendingDomain;
   const goal = session.userGoal || session.rawDescription || "Custom automation request";
@@ -1370,7 +1344,6 @@ function composeBrief(extraInfo){
   return out.join("\n");
 }
 
-/* ---------- Transparent Handoff ---------- */
 function composeHandoff(reasonText){
   session.mode = "handoff";
   const q = reasonText || "General question";
@@ -1393,7 +1366,6 @@ function composeHandoff(reasonText){
   );
 }
 
-/* ---------- Guided `start` ---------- */
 const discovery = { active:false, step:0, data:{ goal:'', tools:'' } };
 function startDiscovery(){
   discovery.active = true; discovery.step = 1;
@@ -1423,7 +1395,6 @@ function handleDiscoveryInput(q){
   }
 }
 
-/* ---------- Main Router ---------- */
 function processUserInput(q){
   const lower = q.toLowerCase().trim();
 
@@ -1453,7 +1424,6 @@ function processUserInput(q){
     startDiscovery(); return;
   }
 
-  /* Examples requested */
   if(lower === 'examples' || lower === 'show examples' || lower === 'show me examples'){
     if(session.pendingDomain){
       appendLine(composeExamples(session.pendingDomain), 'ai');
@@ -1467,7 +1437,6 @@ function processUserInput(q){
     return;
   }
 
-  /* Brief requested */
   if(lower === 'brief' || lower.includes('draft a brief') || lower.includes('make a brief') || lower.includes('email aaron')){
     appendLine(composeBrief(), 'ai');
     return;
@@ -1475,13 +1444,11 @@ function processUserInput(q){
 
   if(discovery.active){ handleDiscoveryInput(q); return; }
 
-  /* Context question: "what can aaron build that will help with X" when context exists */
   const capabilityQuestion = /(what can aaron|what else can aaron|what can he|how can aaron|what would aaron)/i.test(q) || /examples/i.test(q);
   const domainNow = detectDomain(q);
   const scaleNow = detectScaleCue(q);
 
   if(capabilityQuestion){
-    // If question itself mentions a domain or we already have pendingDomain
     let targetDomain = domainNow.domain || session.pendingDomain;
     if(domainNow.domain && domainNow.score >= 2){
       session.pendingDomain = domainNow.domain;
@@ -1492,16 +1459,13 @@ function processUserInput(q){
       if(!session.pendingDomain) session.pendingDomain = targetDomain;
       appendLine(composeExamples(session.pendingDomain), 'ai');
     } else {
-      // Only when truly no context → generic capabilities
       appendLine(KB.find(k => k.tags.includes('capabilities')).ans, 'ai');
       setChips(DEFAULT_CHIPS);
     }
     return;
   }
 
-  /* Awaiting goal */
   if(session.mode === "awaiting_goal"){
-    // New business description?
     if(domainNow.domain && domainNow.score >= 3 && !/(i want|automate|improve|help|dispatch|expiry|invoice|track|report|support|orders?|manage)/i.test(q)){
       appendLine(acknowledgeBusiness(q, domainNow.domain, scaleNow || session.scaleCue), 'ai');
       return;
@@ -1510,13 +1474,11 @@ function processUserInput(q){
     return;
   }
 
-  /* Awaiting details */
   if(session.mode === "awaiting_details"){
     appendLine(composeBrief("Details: " + q), 'ai');
     return;
   }
 
-  /* Business description detection */
   const businessCue = /(business|company|operation|farm|shop|store|clinic|school|agency|factory|restaurant|hotel|salon|gym|employees|staff|workers|own|i have|we have|i run|we run|portfolio)/i.test(q);
   if(domainNow.domain && (domainNow.score >= 3 || (domainNow.score >= 1 && businessCue))){
     const kbCheck = scoreKB(q);
@@ -1527,7 +1489,6 @@ function processUserInput(q){
     }
   }
 
-  /* Scale/business cue with low domain confidence → ask what they want, do NOT dump generic list */
   if(businessCue && (!domainNow.domain || domainNow.score < 2)){
     const desc = summarizeBusinessNeutral(q, null, scaleNow);
     session.mode = "awaiting_goal";
@@ -1544,7 +1505,6 @@ function processUserInput(q){
     return;
   }
 
-  /* Aaron factual KB */
   const kbMatch = scoreKB(q);
   if(kbMatch.best && kbMatch.bestScore >= 4){
     session.lowConfStreak = 0;
@@ -1560,7 +1520,6 @@ function processUserInput(q){
     return;
   }
 
-  /* Goal without context */
   if(/(i want to|i need to|we want to|we need to|automate|improve|build me|help us with)/i.test(q)){
     session.rawDescription = q;
     session.userGoal = q;
@@ -1569,7 +1528,6 @@ function processUserInput(q){
     return;
   }
 
-  /* Transparent handoff */
   session.lowConfStreak++;
   appendLine(composeHandoff(q), 'ai');
 }
@@ -1586,7 +1544,6 @@ function resetSession(){
   discovery.active = false;
 }
 
-/* ---------- Terminal helpers ---------- */
 function appendLine(text, cls){
   if(!text) return;
   const d = document.createElement('div');
@@ -1596,7 +1553,6 @@ function appendLine(text, cls){
   body.scrollTop = body.scrollHeight;
 }
 
-/* Reaction game */
 let gameState = 'idle', gameTimeout = null, gameStart = 0;
 function startReactionGame(){
   appendLine("WOO reaction game — wait for GREEN, then press Enter.", 'sys');
@@ -1622,7 +1578,6 @@ function handleGameInput(){
   return false;
 }
 
-/* Theme cycling */
 const themes = [
   { bg:'#0a120e', card:'#132019', lime:'#b8ff5c', coral:'#ff6b5a' },
   { bg:'#0e0a12', card:'#1a1320', lime:'#c8a0ff', coral:'#ff8a5c' },
@@ -1640,7 +1595,6 @@ function cycleTheme(){
   appendLine(`theme ${themeIdx + 1}/${themes.length} applied.`, 'sys');
 }
 
-/* ---------- Boot ---------- */
 appendLine("Hi! I am WOO — Aaron's automation assistant.", 'ai');
 appendLine("Tell me what you'd like help with, or ask about Aaron's background, shipped projects, and certifications.", 'ai');
 appendLine("Type 'help' · 'start' · 'examples' · 'brief' · 'human'", 'sys');
@@ -1658,7 +1612,6 @@ input.addEventListener('keydown', async (e) => {
   processUserInput(q);
 });
 
-/* External links open in new tab + mailto guard */
 document.querySelectorAll('a[href^="http"]').forEach(a => {
   if(a.hostname && a.hostname !== location.hostname){
     a.target = '_blank';
