@@ -1,5 +1,5 @@
 <script>
-/* ================= TABS ================= */
+/* ============ TABS ============ */
 const navBtns = document.querySelectorAll('#navLinks button');
 const panels = document.querySelectorAll('.panel');
 
@@ -14,10 +14,10 @@ function openPanel(name){
 }
 navBtns.forEach(btn => btn.addEventListener('click', () => openPanel(btn.dataset.target)));
 
-/* ================= BOOT LINE ================= */
+/* ============ BOOT LINE ============ */
 const bootTexts = [
   "initializing aaron.dev...",
-  "loading WOO world-brain...",
+  "loading career & world automation brain...",
   "aaron@portfolio:~$ whoami",
   "ready."
 ];
@@ -26,995 +26,1003 @@ const bootEl = document.getElementById('bootLine');
 function cycleBoot(){ bootEl.textContent = bootTexts[bootIdx % bootTexts.length]; bootIdx++; }
 cycleBoot(); setInterval(cycleBoot, 2800);
 
-/* ================================================================
-   WOO WORLD BRAIN
-   ================================================================ */
+/* ============================================================
+   WOO — DIALOGUE POLICY + WORLD ONTOLOGY ENGINE (LOCAL BRAIN)
+   ============================================================ */
 const body = document.getElementById('termBody');
 const input = document.getElementById('termInput');
+const chipsEl = document.getElementById('termChips');
 document.getElementById('year').textContent = new Date().getFullYear();
 
-/* Optional Worker URL if ever reachable */
-const ENDPOINT = "";
+const ENDPOINT = ""; /* optional if Worker ever becomes reachable */
+const AARON_EMAIL = "aaronrumenera07@gmail.com";
+const AARON_PHONE = "+48 729 532 909";
 
-/* ---------------- Normalization ---------------- */
+/* ---------- Stopwords (strict: never allow "where", "can", etc. to match) ---------- */
 const STOP = new Set([
-  "a","an","the","is","are","was","were","be","been","being","am",
-  "do","does","did","can","could","would","should","will","shall",
-  "to","of","in","on","at","for","with","about","from","by","as",
-  "and","or","but","if","then","than","so","this","that","these","those",
-  "i","you","he","she","it","we","they","me","my","his","her","our","their","them",
-  "there","here","just","very","too","also","have","has","had",
-  "please","tell","give","show","what","how","why","when","which","who","where"
+  "can","could","would","should","do","does","did","is","are","was","were","be","been","being",
+  "a","an","the","to","for","of","in","on","at","with","about","from","by","as","into","over",
+  "i","you","he","she","it","we","they","me","my","his","her","our","their","them","us",
+  "what","how","why","who","where","when","which","tell","give","show","please",
+  "aaron","rumenera","have","has","had","this","that","these","those",
+  "there","here","just","any","anything","something","like","want","need","know",
+  "am","will","if","so","but","or","and","then","than","too","very","also","really","some","more","most"
 ]);
 
-function normRaw(s){
-  return String(s||"").toLowerCase().replace(/[^a-z0-9\s]/g,' ').replace(/\s+/g,' ').trim();
+function tokenize(str){
+  return String(str || "").toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w => w.length > 1 && !STOP.has(w));
 }
-function tokenize(s){
-  return normRaw(s).split(' ').filter(w => w.length > 1 && !STOP.has(w));
-}
-function lev(a,b){
-  if(a===b) return 0;
-  const m=a.length,n=b.length;
-  if(Math.abs(m-n)>2) return 3;
-  const dp=[];
-  for(let i=0;i<=m;i++){ dp[i]=[i]; }
-  for(let j=0;j<=n;j++){ dp[0][j]=j; }
-  for(let i=1;i<=m;i++){
-    for(let j=1;j<=n;j++){
-      dp[i][j]=Math.min(dp[i-1][j]+1, dp[i][j-1]+1, dp[i-1][j-1]+(a[i-1]===b[j-1]?0:1));
-    }
+
+/* ---------- Session / Dialogue Policy State ---------- */
+const session = {
+  mode: "idle", // idle | domain_explore | diagnostic | playbook | brief_ready | handoff
+  domain: null,
+  rawDescription: "",
+  detectedKeywords: [],
+  detectedVerbs: [],
+  painDetected: false,
+  bottleneck: "",
+  currentTool: "",
+  timeline: "",
+  email: "",
+  playbook: null,
+  lastRationale: "",
+  lowConfStreak: 0
+};
+
+/* ---------- 30-Domain World Ontology ---------- */
+const DOMAINS = [
+  {
+    id:"livestock", name:"Livestock / Cattle Fattening & Animal Farming",
+    keywords:["cow","cows","cattle","livestock","fattening","fatten","skinny","herd","ranch","farm","farming","animal","goat","goats","sheep","poultry","chicken","chickens","feed","weight","weigh","slaughter","butcher","abattoir","dairy","milk","eggs","pig","pigs"],
+    summary:"buying underweight animals, feeding/growing them to target weight, and selling for margin",
+    verbs:["buy","grow","fatten","feed","weigh","sell","track","vaccinate","slaughter"],
+    leaks:[
+      "Unrecorded weight gain & feed cost per animal (margin leaks silently)",
+      "Forgetting weigh-in / vaccination / sale-ready dates",
+      "Buyers & market prices scattered across WhatsApp, calls, and memory"
+    ],
+    playbooks:[
+      { name:"Batch & Weight Tracker", flow:"purchase weight → periodic weigh-ins → target-weight flag → ready-to-sell list", out:"know exact margin per animal/batch" },
+      { name:"Feed-Cost & Profit Calculator", flow:"feed/vet expenses logged → cost per kg gained → projected sale margin", out:"stop guessing which batch makes money" },
+      { name:"Sale-Ready & Care Alerts", flow:"schedule check → weight hit → WhatsApp/Email buyer & farm reminders", out:"sell at peak weight without delay" },
+      { name:"Buyer & Price Ledger + Auto-Invoice", flow:"log offers/market rates → match to ready batch → generate sale sheet", out:"clean sale records & faster cash collection" }
+    ],
+    stack:"n8n or Make + Airtable/Google Sheets/PostgreSQL + WhatsApp/Gmail alerts + Python/JS for weight & margin math",
+    questions:[
+      "How do you currently track each animal's weight and feed cost — paper, Excel, WhatsApp, or memory?",
+      "What usually triggers a sale: hitting a target weight, age, feed cost, or a buyer calling?"
+    ]
+  },
+  {
+    id:"agritech", name:"Crop Farming / Agritech",
+    keywords:["crop","crops","maize","coffee","tea","rice","beans","harvest","farm","field","irrigation","soil","fertilizer","pesticide","produce","seeds","greenhouse","horticulture","banana","avocado"],
+    summary:"managing planting cycles, inputs, harvests, and produce sales",
+    verbs:["plant","harvest","irrigate","fertilize","spray","sell","track","store"],
+    leaks:["Input costs (seed/fertilizer/labor) not tied to harvest yield", "Harvest & planting calendar tracked manually", "Buyer/wholesale pricing missed at peak harvest"],
+    playbooks:[
+      { name:"Plot & Input Cost Tracker", flow:"plot/season log → inputs & labor costs → yield per hectare", out:"real profit per crop/plot" },
+      { name:"Planting & Harvest Reminder Flow", flow:"crop calendar → weather/task reminders via WhatsApp/SMS", out:"never miss spraying/harvest windows" },
+      { name:"Produce Buyer & Offtake Sheet", flow:"harvest forecast → buyer offers → invoice/dispatch sheet", out:"faster sales at better prices" },
+      { name:"Post-Harvest Inventory & Loss Log", flow:"storage counts → spoilage alerts → sales deduction", out:"cut post-harvest waste" }
+    ],
+    stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS + Python for yield/cost reports",
+    questions:["What crops do you grow, and how do you track input costs vs harvest revenue today?", "Where do you lose most time or money: inputs, field tasks, or selling produce?"]
+  },
+  {
+    id:"retail", name:"Retail / E-commerce / Shop",
+    keywords:["shop","store","ecommerce","e-commerce","product","products","order","orders","inventory","stock","cart","checkout","customer","delivery","shipping","supplier","sku","boutique","supermarket","wholesale","market"],
+    summary:"managing products, orders, stock levels, suppliers, and customer updates",
+    verbs:["buy","stock","sell","ship","deliver","reorder","track","invoice"],
+    leaks:["Stock-outs or overstock because inventory isn't synced", "Orders scattered across WhatsApp/Instagram/DM/website", "Manual customer updates & delivery chasing"],
+    playbooks:[
+      { name:"Order Intake & Fulfillment Pipeline", flow:"order from form/DM → stock check → courier/supplier update → customer alert", out:"faster fulfillment, fewer mistakes" },
+      { name:"Low-Stock & Reorder Alerts", flow:"SKU count drops below threshold → supplier/owner alert", out:"never miss a bestseller" },
+      { name:"Order-Status & FAQ Bot", flow:"customer asks 'where is my order' → pulls status → replies automatically", out:"cuts repetitive support messages" },
+      { name:"Daily Sales & Margin Digest", flow:"end-of-day orders → revenue/expenses → WhatsApp/Email summary", out:"clear daily numbers without spreadsheets" }
+    ],
+    stack:"n8n/Make + Airtable/Sheets/Supabase + store/courier APIs + WhatsApp/Gmail/Slack",
+    questions:["Where do orders come in today (website, WhatsApp, Instagram, physical shop)?", "What hurts more right now: tracking stock, processing orders, or answering customer status questions?"]
+  },
+  {
+    id:"finance", name:"Finance / Invoicing / Accounting / Mobile Money",
+    keywords:["invoice","invoices","payment","payments","debt","debtor","creditor","accounting","bookkeeping","expense","expenses","revenue","profit","cash","cashflow","bank","receipt","receipts","tax","loan","credit","mobile money","momo","refund","reconciliation"],
+    summary:"tracking invoices, payments, expenses, and cashflow",
+    verbs:["invoice","bill","collect","chase","reconcile","track","approve","remind"],
+    leaks:["Late payments & awkward manual reminder chasing", "Receipts/expenses logged late or missing", "Reconciliation across bank/mobile money/spreadsheets takes hours"],
+    playbooks:[
+      { name:"Automated Invoice Chasing Sequence", flow:"due date check → polite reminder → escalation → reply logged", out:"faster cash collection without manual follow-ups" },
+      { name:"Expense & Receipt Intake", flow:"photo/email receipt → OCR extraction → category → ledger", out:"clean books with zero shoeboxing" },
+      { name:"Cashflow & Overdue Digest", flow:"daily/weekly SQL/Sheet pull → overdue list → Slack/WhatsApp summary", out:"always know who owes what" },
+      { name:"Payment Reconciliation Bot", flow:"bank/MoMo statement → match invoices → flag unmatched", out:"hours of reconciliation saved weekly" }
+    ],
+    stack:"n8n/Make + PostgreSQL/Sheets + bank/MoMo APIs + OCR/LLM extraction",
+    questions:["Where do invoices/payments live today (spreadsheets, QuickBooks, bank/MoMo statements)?", "What breaks most: late payments, missing receipts, or slow reconciliation?"]
+  },
+  {
+    id:"kyc_fraud", name:"KYC / Fraud / Compliance / Regulated Ops",
+    keywords:["kyc","fraud","compliance","audit","identity","verification","cdd","aml","sanction","risk","case","escalation","regulated","policy","document review","onboarding check"],
+    summary:"verifying identities/documents, flagging anomalies, and maintaining audit trails",
+    verbs:["verify","check","extract","flag","escalate","audit","approve","reject"],
+    leaks:["Manual document checks & missing fields", "Slow escalation of high-risk cases", "Inconsistent audit logs for compliance"],
+    playbooks:[
+      { name:"KYC Document Review Assistant", flow:"ID/company doc → OCR extract → required-field check → mismatch flag → human queue", out:"faster reviews with audit trail" },
+      { name:"Risk & Anomaly Triage", flow:"transaction/profile alert → rules + LLM summary → risk score → escalate high-risk", out:"faster fraud response" },
+      { name:"Compliance Case Queue", flow:"ticket created → SLA timer → evidence checklist → approval log", out:"nothing slips through audits" },
+      { name:"Ongoing Monitoring Digest", flow:"scheduled scan → flagged accounts → daily/weekly compliance report", out:"proactive risk oversight" }
+    ],
+    stack:"n8n/Make + PostgreSQL + OCR/document AI + secure human-review queues",
+    questions:["What does the current review flow look like (manual checklist, spreadsheets, ticketing)?", "Which is the bigger pain: document extraction, anomaly detection, or audit reporting?"]
+  },
+  {
+    id:"support", name:"Customer Support / Helpdesk / Call Center",
+    keywords:["support","ticket","tickets","helpdesk","zendesk","freshdesk","complaint","complaints","chat","inbox","email","faq","customer service","refund","issue","issues","sla","call center","agent"],
+    summary:"classifying incoming requests, drafting replies, and routing urgent issues",
+    verbs:["classify","reply","route","escalate","label","resolve","track"],
+    leaks:["Urgent tickets buried in shared inboxes", "Agents answering the same 10 questions repeatedly", "No visibility into SLA breaches or missed follow-ups"],
+    playbooks:[
+      { name:"Multi-Channel Triage", flow:"Email/WhatsApp/Chat ticket → LLM classify → urgency route → right queue", out:"urgent issues answered in minutes" },
+      { name:"RAG Reply Drafter", flow:"question → search policy/docs → draft cited reply for agent approval", out:"faster replies with accurate info" },
+      { name:"SLA Watchdog", flow:"unanswered timer → warning → escalation to manager", out:"no silent SLA misses" },
+      { name:"Unanswered-Question Logger", flow:"fallback/unknown queries → weekly report → docs/FAQ updates", out:"fewer repeat questions over time" }
+    ],
+    stack:"n8n/Make + Gmail/Slack/WhatsApp API + Zendesk/Freshdesk + RAG vector search",
+    questions:["Which channels bring most requests (Email, WhatsApp, Instagram, live chat, calls)?", "What are the top 3 repetitive questions customers ask?"]
+  },
+  {
+    id:"logistics", name:"Logistics / Delivery / Fleet / Transport",
+    keywords:["delivery","deliveries","driver","drivers","truck","trucks","route","routes","dispatch","shipment","shipments","courier","fleet","fuel","cargo","warehouse","tracking","transport","boda","van","fleet"],
+    summary:"dispatching orders, tracking deliveries, updating customers, and monitoring costs",
+    verbs:["dispatch","assign","track","deliver","route","update","invoice"],
+    leaks:["Dispatch done via calls/WhatsApp with no status visibility", "Customers calling for updates", "Fuel/maintenance costs untracked per vehicle"],
+    playbooks:[
+      { name:"Dispatch & Driver Assignment", flow:"new order → assign driver → send route/task → status updates", out:"faster dispatch, fewer missed orders" },
+      { name:"Customer Delivery Notifications", flow:"status change → SMS/WhatsApp/email ETA → proof of delivery", out:"fewer 'where is my delivery' calls" },
+      { name:"Fleet Cost & Fuel Tracker", flow:"fuel/maintenance receipts → cost per vehicle/route → monthly report", out:"spot unprofitable routes" },
+      { name:"Delay Exception Alerts", flow:"stalled status/delayed ETA → alert dispatcher & customer", out:"catch problems before complaints" }
+    ],
+    stack:"n8n/Make + Google Sheets/Postgres + Maps/WhatsApp/SMS APIs",
+    questions:["How are deliveries dispatched today (WhatsApp, calls, spreadsheet)?", "What matters most to automate first: dispatch, customer updates, or cost tracking?"]
+  },
+  {
+    id:"realestate", name:"Real Estate / Property Management / Rentals",
+    keywords:["property","properties","house","houses","apartment","apartments","rent","tenant","tenants","landlord","landlords","listing","listings","lease","leases","maintenance","booking","bookings","airbnb","shortlet"],
+    summary:"managing listings, tenant inquiries, rent reminders, and repairs",
+    verbs:["list","rent","lease","remind","collect","schedule","repair","screen"],
+    leaks:["Repetitive tenant/buyer inquiries answered manually", "Rent reminders chased one by one", "Maintenance requests lost in WhatsApp chats"],
+    playbooks:[
+      { name:"Inquiry Capture & Qualification", flow:"form/WhatsApp inquiry → budget/area/date → route to agent/calendar", out:"only serious leads reach you" },
+      { name:"Rent & Lease Reminder Flow", flow:"due date → SMS/WhatsApp/email → payment confirmation log", out:"on-time rent with less awkward chasing" },
+      { name:"Maintenance Ticket Router", flow:"tenant photos/request → priority → assign contractor → track done", out:"no lost repairs" },
+      { name:"Occupancy & Vacancy Digest", flow:"weekly status pull → vacant units → listing sync", out:"fill vacancies faster" }
+    ],
+    stack:"n8n/Make + Airtable/Sheets + WhatsApp/Gmail + forms/CRM",
+    questions:["How do tenants or buyers usually reach you (WhatsApp, calls, Facebook, website)?", "Biggest headache: chasing rent, repetitive inquiries, or repair coordination?"]
+  },
+  {
+    id:"health", name:"Healthcare / Clinics / Pharmacy / Telehealth",
+    keywords:["clinic","hospital","patient","patients","appointment","appointments","doctor","nurse","pharmacy","medicine","medical","health","schedule","reminder","lab","dental","diagnosis","prescription"],
+    summary:"appointments, patient reminders, intake forms, and stock/records routing",
+    verbs:["book","remind","triage","prescribe","track","followup"],
+    leaks:["No-shows from missed reminders", "Paper/WhatsApp patient intake repeated each visit", "Medicine stock-outs or expiry unnoticed"],
+    playbooks:[
+      { name:"Appointment Booking & Reminders", flow:"booking form/WhatsApp → calendar → reminders → confirm/reschedule", out:"cut no-shows" },
+      { name:"Patient Intake → Structured Record", flow:"form/photo → extracted fields → triage category → doctor queue", out:"faster intake with clean records" },
+      { name:"Pharmacy Stock & Expiry Alerts", flow:"stock level/expiry check → reorder alert", out:"no stock-outs on essentials" },
+      { name:"Post-Visit Follow-up & Feedback", flow:"visit closed → care instructions → check-in → feedback log", out:"better retention & care outcomes" }
+    ],
+    stack:"n8n/Make + Sheets/PostgreSQL + WhatsApp/SMS + secure forms",
+    questions:["How are appointments and patient reminders handled today?", "Do you want to automate reminders, intake forms, or pharmacy/stock alerts first?"]
+  },
+  {
+    id:"education", name:"Education / Schools / Training / Coaching",
+    keywords:["school","student","students","course","courses","class","classes","teacher","teachers","exam","exams","training","tutor","tutoring","enrollment","lesson","lessons","assignment","college","academy","bootcamp"],
+    summary:"enrollment, reminders, grading support, and student communication",
+    verbs:["enroll","teach","assign","grade","remind","schedule","notify"],
+    leaks:["Enrollment & fee follow-ups done manually", "Students asking the same schedule/assignment questions", "Low attendance or missed deadlines"},
+    playbooks:[
+      { name:"Enrollment & Welcome Sequence", flow:"signup form → class info → schedule/fees → calendar invite", out:"smooth onboarding at scale" },
+      { name:"Course FAQ & Tutor Bot (RAG)", flow:"student question → search course docs → cited answer + human fallback", out:"instant 24/7 course support" },
+      { name:"Assignment & Fee Reminders", flow:"due dates/fee schedule → WhatsApp/Email alerts", out:"higher completion & on-time fees" },
+      { name:"Attendance & Progress Digest", flow:"attendance/quiz logs → weekly parent/student summary", out:"early intervention for dropouts" }
+    ],
+    stack:"n8n/Make + Sheets/Airtable + Gmail/WhatsApp + RAG",
+    questions:["How do students enroll and get updates today?", "What repeats most: course questions, fee chasing, or schedules/reminders?"]
+  },
+  {
+    id:"content", name:"Content / Marketing / Social Media / Influencer Agency",
+    keywords:["content","post","posts","social","instagram","facebook","tiktok","youtube","linkedin","newsletter","blog","campaign","marketing","leads","seo","video","caption","influencer","podcast","creator"],
+    summary:"capturing leads, repurposing content, scheduling posts, and follow-ups",
+    verbs:["post","create","repurpose","schedule","capture","followup","publish"],
+    leaks:["Hours spent manually repurposing one piece into 5 formats", "DMs/comments with buying intent not followed up", "Posting/scheduling is inconsistent"],
+    playbooks:[
+      { name:"1-to-5 Content Repurposing Pipeline", flow:"long video/article → transcript → LinkedIn/X/newsletter snippets + captions", out:"5x output from one shoot" },
+      { name:"DM/Form Lead Capture & Follow-up", flow:"comment/DM keyword → lead form → CRM/Sheet → auto follow-up", out:"turn engagement into pipeline" },
+      { name:"Content Calendar & Approval Flow", flow:"idea → draft → client approval → scheduled post + reminder", out:"consistent publishing without chaos" },
+      { name:"Brand FAQ / Offer Bot", flow:"incoming DM/comment → answers from brand docs → handoff to human", out:"faster response & more bookings" }
+    ],
+    stack:"Make/n8n + Notion/Sheets + LLM API + social/email APIs",
+    questions:["Where do audience conversations/leads happen most (DMs, forms, comments, email)?", "Would you rather automate repurposing, lead follow-up, or content scheduling first?"]
+  },
+  {
+    id:"hr", name:"HR / Recruitment / Staffing",
+    keywords:["hire","hiring","candidate","candidates","recruit","recruiting","recruitment","resume","resumes","cv","job","applicant","applicants","interview","interviews","onboarding","employee","employees","staff","talent"],
+    summary:"screening applicants, scheduling interviews, and onboarding new hires",
+    verbs:["screen","shortlist","schedule","interview","onboard","notify","reject"],
+    leaks:["CVs piling up unread", "Interview scheduling back-and-forth", "New hires waiting on accounts/checklists"],
+    playbooks:[
+      { name:"CV Intake & Criteria Scoring", flow:"email/form CV → extract skills/experience → score vs role → shortlist", out:"hours of screening cut to minutes" },
+      { name:"Interview Scheduling Assistant", flow:"shortlisted → calendar slots → invite/reminder → feedback form", out:"zero scheduling ping-pong" },
+      { name:"Applicant Status & Polite Rejection", flow:"stage change → acknowledgement or rejection email", out:"strong candidate experience" },
+      { name:"New-Hire Onboarding Flow", flow:"offer accepted → checklist → accounts/docs → kickoff notify", out:"consistent day-one setup" }
+    ],
+    stack:"n8n/Make + Airtable/Sheets + Gmail/Calendar + LLM scoring",
+    questions:["How do candidates apply now (email CVs, forms, WhatsApp)?", "Where is the bottleneck: screening CVs, scheduling interviews, or onboarding?"]
+  },
+  {
+    id:"hospitality", name:"Hospitality / Tourism / Hotels / Travel Agency",
+    keywords:["hotel","guest","guests","booking","bookings","reservation","reservations","tourism","tour","tours","travel","airbnb","lodge","restaurant booking","checkin","checkout","safari","visa"],
+    summary:"managing bookings, guest communication, check-ins, and tour inquiries",
+    verbs:["book","confirm","checkin","checkout","upsell","remind","review"],
+    leaks:["Booking inquiries across WhatsApp/email/Instagram missed", "Manual check-in instructions & reminders", "No automated review/upsell after checkout"],
+    playbooks:[
+      { name:"Booking Inquiry & Availability Flow", flow:"inquiry → availability check → quote → deposit link", out:"convert inquiries faster" },
+      { name:"Pre-Arrival & Check-in Guide", flow:"booking confirmed → directions/check-in details → reminder", out:"fewer guest questions at arrival" },
+      { name:"Post-Stay Review & Upsell", flow:"checkout → thank-you + review link + future offer", out:"more reviews & repeat guests" },
+      { name:"Tour/Activity Concierge", flow:"guest asks activity → recommend options → book/notify guide", out:"extra revenue per stay" }
+    ],
+    stack:"n8n/Make + Sheets/PMS + WhatsApp/Gmail + payment links",
+    questions:["How do most bookings and guest questions come in today?", "Biggest gap: inquiry response speed, check-in info, or post-stay reviews?"]
+  },
+  {
+    id:"construction", name:"Construction / Engineering / Contracting",
+    keywords:["construction","contractor","site","project","quotation","quote","materials","labor","cement","blueprint","engineer","renovation","plumbing","electrical","tender"],
+    summary:"managing quotes, site materials, labor costs, and project updates",
+    verbs:["quote","procure","build","track","invoice","inspect"],
+    leaks:["Material/labor costs not tracked per project", "Quotes & change orders slow to produce", "Client progress updates missing"],
+    playbooks:[
+      { name:"Site Material & Cost Tracker", flow:"delivery notes/receipts → project ledger → budget vs actual", out:"protect project margin" },
+      { name:"Quote & Tender Generator", flow:"measurements/scope → priced template → PDF quote", out:"send quotes in hours, not days" },
+      { name:"Client Progress Update Flow", flow:"milestone photo/note → WhatsApp/email update", out:"fewer 'how is it going' calls" },
+      { name:"Labor & Attendance Sync", flow:"daily crew log → payroll summary", out:"accurate wages without paper" }
+    ],
+    stack:"n8n/Make + Sheets/Airtable + WhatsApp/Gmail + PDF generation",
+    questions:["How do you track project costs and worker attendance today?", "What causes the most delay or leakage: quotes, materials, or labor tracking?"]
+  },
+  {
+    id:"manufacturing", name:"Manufacturing / Factory / Inventory / Supply Chain",
+    keywords:["factory","manufacturing","production","inventory","warehouse","supply chain","raw material","raw materials","batch","quality","defect","machine","stock","orders","procurement"],
+    summary:"production tracking, raw material stock, quality checks, and orders",
+    verbs:["produce","manufacture","order","stock","inspect","ship","reorder"],
+    leaks:["Production counts on paper/clipboards", "Raw material stock-outs stall lines", "Quality defects found late"],
+    playbooks:[
+      { name:"Production Batch & Yield Tracker", flow:"input batch → output count → defect/waste log", out:"real daily yield & waste visibility" },
+      { name:"Raw Material Reorder Alerts", flow:"stock threshold → supplier PO draft/alert", out:"no line stoppage" },
+      { name:"Quality Check & Exception Flow", flow:"inspection form → failed batch → alert + corrective ticket", out:"catch defects early" },
+      { name:"Order-to-Dispatch Pipeline", flow:"customer order → production status → packing list → delivery update", out:"accurate delivery promises" }
+    ],
+    stack:"n8n/Make + PostgreSQL/Sheets + WhatsApp/Slack + barcode/forms",
+    questions:["How are production batches and raw material stock recorded right now?", "What is the biggest loss: downtime, waste/defects, or late dispatches?"]
+  },
+  {
+    id:"legal", name:"Legal / Professional Services / Consulting / Accounting Firms",
+    keywords:["law","legal","lawyer","client","clients","matter","contract","contracts","intake","consulting","consultant","audit","accounting firm","proposal","compliance","case"],
+    summary:"client intake, document collection, proposal follow-ups, and time billing",
+    verbs:["intake","draft","review","bill","followup","schedule","comply"],
+    leaks:["Slow client intake & missing documents", "Proposal follow-ups forgotten", "Manual document summaries & deadlines"],
+    playbooks:[
+      { name:"Client Intake & Conflict/Doc Checklist", flow:"inquiry form → collect docs → checklist status → assign matter", out:"start engagements cleanly" },
+      { name:"Contract/Doc Review Summarizer", flow:"upload doc → extract dates/clauses → summary + deadline calendar", out:"review hours reduced" },
+      { name:"Proposal & Follow-up Sequence", flow:"proposal sent → follow-up reminders → acceptance/onboarding", out:"win more proposals" },
+      { name:"Deadline & Compliance Reminders", flow:"matter dates → calendar/WhatsApp/email alerts", out:"zero missed filing/renewal dates" }
+    ],
+    stack:"n8n/Make + secure storage/Sheets + Gmail/Calendar + LLM summarization with human review",
+    questions:["Where do client documents and follow-ups live today (email, Drive, paper)?", "What leaks most: intake delays, proposal follow-ups, or deadline tracking?"]
+  },
+  {
+    id:"ngo", name:"Nonprofit / NGO / Grant & Field Ops",
+    keywords:["ngo","nonprofit","non-profit","grant","donor","donors","beneficiary","beneficiaries","field","community","program","programme","impact","monitoring","survey","volunteer","fundraising"],
+    summary:"field data collection, beneficiary tracking, donor reporting, and grant deadlines",
+    verbs:["collect","track","report","distribute","survey","remind"],
+    leaks:["Field data stuck on paper/offline sheets", "Donor/grant reports assembled manually each month", "Beneficiary follow-ups missed"],
+    playbooks:[
+      { name:"Field Data → Central Dashboard", flow:"offline form/WhatsApp/Sheets → sync → clean summary", out:"real-time programme visibility" },
+      { name:"Beneficiary Follow-up & Distribution Log", flow:"eligibility list → distribution record → follow-up reminder", out:"accountable, no double/missed support" },
+      { name:"Grant Deadline & Donor Report Pack", flow:"report calendar → auto-pull metrics → draft narrative → reminder", out:"never scramble before grant deadlines" },
+      { name:"Impact Survey & Feedback Collector", flow:"SMS/WhatsApp survey → sentiment/score summary", out:"fast community feedback" }
+    ],
+    stack:"n8n/Make + Airtable/Sheets/Postgres + WhatsApp/SMS + LLM summary with human review",
+    questions:["How does field data reach your main office today?", "Biggest burden: collecting field data, beneficiary tracking, or donor reporting?"]
+  },
+  {
+    id:"saas", name:"Tech / SaaS / Startups / Product Ops",
+    keywords:["saas","startup","app","software","product","user","users","onboarding","trial","churn","bug","support","analytics","crm","billing","subscription","api"],
+    summary:"user onboarding, trial conversion, bug/support triage, and usage reporting",
+    verbs:["onboard","track","notify","triage","sync","report","convert"],
+    leaks:["Trial users stuck before activation", "Bug reports & feedback scattered in Slack/email", "Manual weekly metrics pull"],
+    playbooks:[
+      { name:"Trial Activation Nudges", flow:"signup → step completion check → personalized nudge → CS alert", out:"higher trial-to-paid conversion" },
+      { name:"Bug/Feedback Triage to Linear/Jira", flow:"Slack/form/email → classify severity → create ticket → notify owner", out:"faster engineering response" },
+      { name:"Churn-Risk Alert", flow:"low usage/inactivity → Slack/email alert to CS", out:"save accounts before they leave" },
+      { name:"Weekly Product Metrics Digest", flow:"DB/Stripe/PostHog → weekly summary to Slack", out:"no manual dashboard screenshots" }
+    ],
+    stack:"n8n/Make + Python/Node + Postgres/Supabase + Slack/Jira/Linear + Stripe APIs",
+    questions:["What's the biggest friction right now: onboarding activation, support/bug intake, or reporting?", "Which tools hold user/usage data today (Supabase, Postgres, Stripe, Sheets, CRM)?"]
+  },
+  {
+    id:"automotive", name:"Automotive / Garage / Car Rental / Fleet Service",
+    keywords:["garage","mechanic","car","cars","vehicle","vehicles","repair","spare parts","rental","car rental","oil","service","inspection","insurance claim","tow","battery","tyres"],
+    summary:"booking repairs, parts inventory, rental handovers, and service reminders",
+    verbs:["book","repair","service","rent","inspect","remind","track"],
+    leaks:["Service/rental bookings lost on phone/WhatsApp", "Parts stock unknown until needed", "Maintenance reminders missed"],
+    playbooks:[
+      { name:"Repair Booking & Status Updates", flow:"request → diagnose slot → estimate → customer progress updates", out:"fewer 'is my car ready' calls" },
+      { name:"Service Reminder Flow", flow:"mileage/date due → WhatsApp/SMS reminder → booking link", out:"repeat service revenue" },
+      { name:"Parts Inventory & Reorder Alert", flow:"part used → stock decrement → low-stock supplier alert", out:"less downtime waiting for parts" },
+      { name:"Rental Handover & Return Checklist", flow:"booking → ID/license check → handover form → return inspection", out:"cleaner rentals & fewer disputes" }
+    ],
+    stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS + forms",
+    questions:["How do customers book or request repairs/rentals today?", "What causes the most friction: bookings, parts stock, or service reminders?"]
+  },
+  {
+    id:"beauty", name:"Beauty / Salon / Spa / Wellness",
+    keywords:["salon","spa","barber","beauty","hair","nails","massage","facial","stylist","appointment","bookings","clients","treatment","skincare"],
+    summary:"appointment booking, reminders, repeat-client follow-ups, and inventory",
+    verbs:["book","remind","upsell","track","rebook"],
+    leaks:["No-shows and double-bookings", "Empty slots from last-minute cancellations", "Clients not rebooked for regular treatments"],
+    playbooks:[
+      { name:"Booking & No-Show Reminder Flow", flow:"booking → confirmation → 24h reminder → reschedule if needed", out:"fewer empty chairs" },
+      { name:"Waitlist & Cancellation Filler", flow:"cancellation → notify waitlist → fill slot", out:"protect daily revenue" },
+      { name:"Treatment Follow-up & Rebooking", flow:"visit done → care tips → rebook reminder", out:"higher client retention" },
+      { name:"Product/Stock Alert", flow:"products used → low stock alert to owner", out:"never run out mid-service" }
+    ],
+    stack:"n8n/Make + Sheets/booking tool + WhatsApp/SMS",
+    questions:["How do clients book today (WhatsApp, calls, Instagram, walk-in)?", "What hurts more: no-shows, gaps from cancellations, or getting clients to rebook?"]
+  },
+  {
+    id:"fitness", name:"Fitness / Gyms / Personal Training",
+    keywords:["gym","fitness","trainer","training","workout","member","members","membership","class","classes","diet","coach","subscription","checkin"],
+    summary:"membership follow-ups, class bookings, workout check-ins, and renewals",
+    verbs:["book","remind","track","renew","coach"],
+    leaks:["Members fading away without renewal reminders", "Class capacity/attendance tracked manually", "Check-in progress forgotten"],
+    playbooks:[
+      { name:"Membership Renewal & Win-Back", flow:"expiry/inactivity trigger → reminder → offer → confirmation", out:"fewer churned members" },
+      { name:"Class Booking & Capacity Alerts", flow:"signup → waitlist if full → reminder", out:"smooth class operations" },
+      { name:"Check-In & Habit Nudge", flow:"scheduled/streak reminder via WhatsApp", out:"higher adherence" },
+      { name:"Trainer Progress Summary", flow:"workout log → weekly member update", out:"personalized feel at scale" }
+    ],
+    stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS",
+    questions:["How do you track memberships and class bookings today?", "Biggest leak: renewals, attendance, or client follow-up?"]
+  },
+  {
+    id:"restaurant", name:"Restaurants / Food Delivery / Catering",
+    keywords:["restaurant","food","menu","order","orders","delivery","kitchen","chef","catering","table","reservation","takeaway","waiter","meal","cafe"],
+    summary:"order intake, kitchen tickets, delivery coordination, and reservations",
+    verbs:["order","cook","deliver","reserve","notify","track"],
+    leaks:["Orders scattered across WhatsApp/calls/platforms", "Kitchen tickets/prep mistakes", "Repeat customers not followed up"],
+    playbooks:[
+      { name:"Multi-Channel Order Aggregator", flow:"WhatsApp/website/phone order → standardized ticket → kitchen", out:"fewer missed or wrong orders" },
+      { name:"Delivery Dispatch & Status", flow:"order ready → assign rider → customer ETA alert", out:"hotter food, fewer complaints" },
+      { name:"Reservation & Table Reminder", flow:"booking → confirmation → reminder", out:"fewer no-show tables" },
+      { name:"Regulars & Catering Follow-Up", flow:"repeat order trigger → loyalty offer / catering pitch", out:"more repeat revenue" }
+    ],
+    stack:"n8n/Make + Sheets/POS + WhatsApp/SMS + delivery APIs",
+    questions:["Where do most orders come from today (WhatsApp, walk-in, phone, delivery apps)?", "What breaks most: order accuracy, delivery updates, or reservations?"]
+  },
+  {
+    id:"insurance", name:"Insurance / Claims / Brokers",
+    keywords:["insurance","claim","claims","policy","policies","broker","underwriting","premium","renewal","quote","client","coverage"],
+    summary:"quote intake, policy renewals, claim document collection, and status updates",
+    verbs:["quote","claim","renew","verify","notify","track"],
+    leaks:["Slow claim doc collection & status updates", "Renewals missed", "Quote requests sitting in inboxes"],
+    playbooks:[
+      { name:"Claim Intake & Doc Checklist", flow:"claim report → collect photos/forms → checklist → adjuster queue", out:"faster settlement turnaround" },
+      { name:"Policy Renewal Reminder", flow:"expiry date → client reminder → renewal confirm", out:"higher retention" },
+      { name:"Quote Request Router", flow:"web/WhatsApp request → basic info → broker/broker sheet", out:"faster quotes" },
+      { name:"Claim Status Updates", flow:"status change → automatic SMS/email to client", out:"fewer status calls" }
+    ],
+    stack:"n8n/Make + secure forms/Sheets + WhatsApp/Gmail",
+    questions:["How do claim documents and renewal dates get tracked today?", "Biggest pain: claim intake, renewal reminders, or status updates?"]
+  },
+  {
+    id:"media", name:"Media / Podcasting / Video Production / Publishing",
+    keywords:["podcast","video","youtube","production","editing","studio","episode","guest","sponsor","newsletter","publisher","shoot","clip"],
+    summary:"guest booking, episode workflows, clip distribution, and sponsor follow-ups",
+    verbs:["record","edit","publish","clip","book","notify"],
+    leaks:["Guest scheduling/reminders manual", "Episodes not clipped/distributed consistently", "Sponsor deliverables tracked loosely"],
+    playbooks:[
+      { name:"Guest Booking & Prep Flow", flow:"invite → calendar → reminder + questions → publish checklist", out:"no missed recordings" },
+      { name:"Episode → Clips & Posts", flow:"upload/transcript → highlight clips + captions + schedule", out:"consistent multi-platform distribution" },
+      { name:"Sponsor Deliverable Tracker", flow:"deal terms → publish checks → report pack", out:"never miss sponsor obligations" },
+      { name:"Media Kit & Inbound Inquiry Bot", flow:"sponsor/guest inquiry → send kit → qualify → calendar", out:"faster inbound conversion" }
+    ],
+    stack:"Make/n8n + Drive/Notion/Sheets + LLM transcription/clipping + social schedulers",
+    questions:["What stage eats the most time: guest booking, editing/repurposing, or sponsor reporting?", "Where do guests and sponsors reach you today?"]
+  },
+  {
+    id:"agency", name:"Freelance Agency / Creative Studio / Web Dev",
+    keywords:["agency","freelance","freelancer","client","clients","proposal","scope","project","invoice","retainer","design","dev","web","marketing agency","deliverable"],
+    summary:"lead intake, proposals, onboarding, project updates, and invoice chasing",
+    verbs:["pitch","propose","onboard","deliver","invoice","followup"],
+    leaks:["Leads sit in inbox/DMs before getting a proposal", "Client onboarding & file collection repetitive", "Late invoices & scope creep"],
+    playbooks:[
+      { name:"Lead → Proposal Pipeline", flow:"inquiry form → qualify → proposal template → follow-up reminders", out:"close more without admin drag" },
+      { name:"Client Onboarding Portal Flow", flow:"contract signed → intake form → Drive folder → kickoff tasks", out:"start projects in minutes" },
+      { name:"Deliverable Approval & Update", flow:"milestone ready → client review link → feedback captured", out:"fewer endless revision emails" },
+      { name:"Invoice & Retainer Reminder", flow:"due/renewal date → reminder → receipt log", out:"smoother cashflow" }
+    ],
+    stack:"n8n/Make + Notion/Airtable + Gmail/Slack + Stripe/PDF",
+    questions:["Where do new clients and project files come from today?", "Most painful admin: proposals, onboarding, revisions, or invoices?"]
+  },
+  {
+    id:"energy", name:"Energy / Solar / Utilities / Field Service",
+    keywords:["solar","energy","panel","panels","battery","electricity","utility","power","installation","maintenance","meter","grid","generator","fuel"],
+    summary:"site surveys, installation scheduling, maintenance reminders, and billing",
+    verbs:["survey","install","maintain","monitor","bill","dispatch"],
+    leaks:["Installation/survey scheduling via calls", "Maintenance check-ins missed", "Consumption/billing data scattered"],
+    playbooks:[
+      { name:"Site Survey & Install Scheduler", flow:"inquiry → survey checklist → crew calendar → customer confirmation", out:"shorter sales-to-install cycle" },
+      { name:"Maintenance & Fault Dispatch", flow:"customer fault report → priority → technician assignment → status", out:"faster uptime" },
+      { name:"Energy/Usage & Billing Digest", flow:"meter/inverter data → usage summary → invoice/alert", out:"transparent billing" },
+      { name:"Warranty & Service Reminder", flow:"install date → periodic check reminder", out:"recurring service revenue" }
+    ],
+    stack:"n8n/Make + Sheets/Postgres + WhatsApp/SMS + field forms",
+    questions:["How are surveys, installs, and maintenance checks scheduled today?", "Biggest gap: scheduling, fault dispatch, or billing/usage reporting?"]
+  },
+  {
+    id:"telecom", name:"Telecom / ISP / Mobile Agents",
+    keywords:["telecom","isp","internet","wifi","router","sim","airtime","data bundle","agent","agents","subscriber","subscribers","ticket","outage","installation"],
+    summary:"subscriber onboarding, outage alerts, agent commissions, and support triage",
+    verbs:["activate","install","alert","triage","credit","reconcile"],
+    leaks:["Outage complaints overwhelming WhatsApp/calls", "Agent commissions reconciled manually", "Subscriber renewals/expiry missed"],
+    playbooks:[
+      { name:"Outage & Support Triage", flow:"complaint → area check → ticket → technician/status update", out:"faster outage resolution" },
+      { name:"Renewal & Bundle Expiry Alerts", flow:"expiry date → SMS/WhatsApp reminder → renewal link", out:"reduce churn" },
+      { name:"Agent Sales & Commission Ledger", flow:"activation logs → commission calc → payout sheet", out:"transparent agent payouts" },
+      { name:"Installation Scheduling", flow:"new subscriber → slot → technician route → activation", out:"faster time-to-connect" }
+    ],
+    stack:"n8n/Make + Postgres/Sheets + SMS/WhatsApp + billing/API",
+    questions:["How are subscriber issues and installations tracked today?", "What hurts most: support/outages, renewals, or agent commissions?"]
+  },
+  {
+    id:"government", name:"Government / Public Sector / Community Services",
+    keywords:["government","public","council","district","municipality","citizen","citizens","permit","license","tax","complaint","service request","application","registry"],
+    summary:"citizen requests, permit intake, complaint routing, and status notifications",
+    verbs:["apply","approve","route","notify","track","verify"],
+    leaks:["Paper/email applications lost or delayed", "Citizens calling for status updates", "Manual monthly reporting"],
+    playbooks:[
+      { name:"Citizen Request & Permit Intake", flow:"online/form intake → completeness check → department queue", out:"faster service delivery" },
+      { name:"Status Notification Flow", flow:"application stage change → SMS/email citizen", out:"fewer walk-ins/calls" },
+      { name:"Complaint & Triage Routing", flow:"complaint → category → SLA timer → escalation", out:"accountable resolution" },
+      { name:"Monthly Service Report", flow:"case data → volume/time metrics → summary", out:"clean reporting" }
+    ],
+    stack:"n8n/Make + Postgres/Sheets + SMS/Email",
+    questions:["How do citizens submit requests or applications today?", "Where is the delay: intake, routing, or status updates?"]
+  },
+  {
+    id:"events", name:"Events / Weddings / Conference Planning",
+    keywords:["event","events","wedding","weddings","conference","venue","guest","guests","rsvp","vendor","vendors","ticket","tickets","catering","decor","schedule"],
+    summary:"RSVPs, vendor coordination, guest communication, and schedules",
+    verbs:["invite","rsvp","coordinate","schedule","remind","invoice"],
+    leaks:["RSVPs scattered across WhatsApp/calls", "Vendor payments & timelines tracked loosely", "Guest reminders sent manually"],
+    playbooks:[
+      { name:"RSVP & Guest List Manager", flow:"invite link → RSVP → meal/seat count → reminder", out:"accurate headcounts effortlessly" },
+      { name:"Vendor Checklist & Payment Tracker", flow:"vendor status → deposit/due alerts → day-of timeline", out:"no vendor surprises" },
+      { name:"Event Day Schedule & Reminders", flow:"timeline → SMS/WhatsApp updates to team/guests", out:"smooth event execution" },
+      { name:"Post-Event Photos & Feedback", flow:"thank-you → gallery link → feedback survey", out:"more referrals" }
+    ],
+    stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS + forms",
+    questions:["How do you currently manage RSVPs and vendor timelines?", "Biggest chaos: guest tracking, vendor payments, or schedule reminders?"]
   }
-  return dp[m][n];
-}
-
-/* ---------------- 40+ Industry World Database ---------------- */
-const INDUSTRIES = [
-  {id:"livestock", name:"Livestock & Cattle Fattening",
-   kw:["cow","cows","cattle","livestock","fattening","fatten","skinny","herd","ranch","dairy","beef","goat","goats","sheep","poultry","chicken","pig","pigs","animal feed","veterinary","abattoir","butcher"],
-   flow:"buy/grow livestock to target weight and sell for margin",
-   ideas:[
-     "Batch & weight tracker: purchase weight, weigh-ins, target weight, auto-flag sale-ready animals.",
-     "Feed & vet cost calculator: cost per kg gained and projected margin per animal/batch.",
-     "Sale & care reminders via WhatsApp/Email/Slack: weigh-in days, vaccinations, buyer alerts.",
-     "Buyer & market-price ledger with auto-generated sale sheet/invoice when a batch is ready."
-   ],
-   stack:"n8n/Make + Airtable/Sheets/Postgres + WhatsApp/Gmail + Python for weight & margin math",
-   qs:["How many animals per batch, and how do you track weight/feed today?","What triggers a sale: target weight, age, feed cost, or market price?"]},
-
-  {id:"agri_crops", name:"Crop Farming & Agribusiness",
-   kw:["crop","crops","farm","farming","agriculture","agribusiness","maize","corn","coffee","tea","rice","beans","horticulture","vegetable","vegetables","fruit","fruits","harvest","seeds","fertilizer","irrigation","greenhouse","wheat","soya"],
-   flow:"plant/grow crops, manage inputs/labor, harvest and sell produce",
-   ideas:[
-     "Field & harvest tracker: planting dates, inputs used, expected yield, and actual harvest per plot.",
-     "Buyer & price log: track offers, sales, and margins per crop; generate invoices/receipts.",
-     "Weather/irrigation reminder alerts and labor/input cost ledger.",
-     "Cooperative/member onboarding & payment tracking if you work with smallholder groups."
-   ],
-   stack:"n8n/Make + Airtable/Google Sheets/Postgres + SMS/WhatsApp + weather/price APIs",
-   qs:["Which crops do you grow, and how do you currently record planting/harvest costs?","Do you sell directly to buyers/co-ops or through a market/middlemen?"]},
-
-  {id:"food_bev", name:"Restaurant, Catering & Food Services",
-   kw:["restaurant","bar","cafe","bakery","catering","food","kitchen","chef","menu","waiter","cloud kitchen","juice","brewer","winery","fast food"],
-   flow:"take orders, prepare food, handle delivery/pickup and repeat customers",
-   ideas:[
-     "WhatsApp/Instagram order intake → kitchen ticket → delivery/pickup status updates.",
-     "Menu & daily specials broadcast; customer order history and loyalty reminders.",
-     "Ingredient stock & supplier reorder alerts to prevent stockouts.",
-     "Daily sales/margin report and table/event booking flow."
-   ],
-   stack:"n8n/Make + Sheets/Airtable/Postgres + WhatsApp/Instagram + POS APIs",
-   qs:["Where do orders come in most (dine-in, WhatsApp, Instagram, phone)?","How do you track ingredients/stock and daily sales today?"]},
-
-  {id:"retail_shop", name:"Retail / Shop / Wholesale",
-   kw:["shop","store","retail","supermarket","kiosk","boutique","wholesale","merchant","inventory","stock","pos","cashier","shelf","customer","supplier","sales"],
-   flow:"buy/stock products, sell in-store or to resellers, manage inventory and reorders",
-   ideas:[
-     "Inventory tracker with low-stock alerts and automatic supplier reorder suggestions.",
-     "Customer order/credit ledger with payment reminders and receipts.",
-     "Daily sales summary + best/worst sellers report.",
-     "Supplier price comparison and purchase-order pipeline."
-   ],
-   stack:"n8n/Make + Sheets/Airtable/Postgres + WhatsApp/SMS + POS/barcode APIs",
-   qs:["How do you track stock and sales today (paper, Excel, POS)?","Do you sell credit/on account to customers or cash only?"]},
-
-  {id:"ecommerce", name:"E-commerce & Online Store",
-   kw:["ecommerce","e-commerce","online store","shopify","woocommerce","amazon","dropshipping","marketplace","cart","checkout","product page","order online","website orders"],
-   flow:"list products, receive online orders, fulfill shipping and support customers",
-   ideas:[
-     "Order intake → stock check → courier/shipping update → customer tracking notification.",
-     "Abandoned-cart and post-purchase follow-up sequences.",
-     "Customer support bot/RAG for order status, returns, and FAQs.",
-     "Daily sales, refunds, and inventory sync dashboard across channels."
-   ],
-   stack:"Shopify/WooCommerce APIs + n8n/Make + Sheets/Postgres + Gmail/WhatsApp/Slack",
-   qs:["Which platform hosts the store (Shopify, WooCommerce, custom site, social DMs)?","What is the biggest bottleneck: order fulfillment, customer questions, or returns?"]},
-
-  {id:"fashion_tailor", name:"Fashion, Tailoring & Apparel",
-   kw:["fashion","tailor","tailoring","apparel","clothing","shoe","shoes","jewelry","jewellery","handbag","textile","sewing","fabric","outfit","measurements","boutique"],
-   flow:"take measurements/orders, produce garments, manage fittings and deliveries",
-   ideas:[
-     "Client measurement & order card: store measurements, fabric, style, deposit and pickup date.",
-     "WhatsApp order intake with reference photos and automatic status updates (cutting → sewing → ready).",
-     "Appointment/fitting scheduler and balance-due reminder.",
-     "Catalog/price list generator and Instagram DM auto-reply for sizes/availability."
-   ],
-   stack:"n8n/Make + Airtable/Sheets + WhatsApp/Instagram + Gmail/SMS",
-   qs:["How do clients place orders today (WhatsApp, Instagram, walk-in)?","Do you struggle more with measurements/fitting schedule or payment/follow-ups?"]},
-
-  {id:"beauty_salon", name:"Beauty, Salon & Spa",
-   kw:["salon","barber","spa","beauty","cosmetic","nail","nails","hair","makeup","massage","lashes","skincare","stylist","grooming"],
-   flow:"book appointments, deliver services, manage stylists and retail products",
-   ideas:[
-     "Online/WhatsApp booking with stylist availability and automatic reminders to cut no-shows.",
-     "Client history & rebooking reminders (e.g., 4 weeks after haircut/nails).",
-     "Retail product stock alerts and daily revenue/commission report per stylist.",
-     "Waitlist & cancellation auto-fill so empty slots get filled."
-   ],
-   stack:"n8n/Make + Google Calendar/Sheets + WhatsApp/SMS + payment APIs",
-   qs:["How are bookings managed today (WhatsApp, calls, paper book)?","How often do clients miss appointments or arrive without confirming?"]},
-
-  {id:"fitness", name:"Fitness, Gym & Coaching",
-   kw:["gym","fitness","personal trainer","yoga","pilates","workout","classes","membership","trainer","sports club","bootcamp"],
-   flow:"sell memberships/classes, schedule sessions, track attendance and renewals",
-   ideas:[
-     "Membership renewal reminders and lead follow-up for trial class signups.",
-     "Class booking + waitlist and attendance check-in via QR/WhatsApp.",
-     "Trainer schedule and monthly revenue/active-member report.",
-     "Progress check-in messages and nutrition/workout plan delivery."
-   ],
-   stack:"n8n/Make + Sheets/Airtable/Google Calendar + WhatsApp/SMS + payment APIs",
-   qs:["How do members book classes or renew memberships today?","Where is attendance/membership data stored?"]},
-
-  {id:"healthcare", name:"Healthcare / Clinic / Pharmacy",
-   kw:["clinic","hospital","doctor","nurse","patient","patients","medical","dental","lab","laboratory","pharmacy","prescription","appointment","appointments","telemedicine","vaccine","medicine"],
-   flow:"register patients, schedule visits, keep records, dispense meds and follow up",
-   ideas:[
-     "Appointment booking + WhatsApp/SMS reminders to reduce no-shows.",
-     "Patient intake form → structured record → triage/queue routing.",
-     "Pharmacy stock alerts and low-inventory reorder notifications.",
-     "Post-visit follow-up, prescription refill reminders, and daily patient-flow report."
-   ],
-   stack:"n8n/Make + Sheets/PostgreSQL (or clinic system API) + WhatsApp/SMS + forms",
-   qs:["How are patient appointments and records managed today?","What is more urgent to fix: no-shows, patient intake, or pharmacy stock?"]},
-
-  {id:"mental_health", name:"Mental Health, Therapy & Coaching",
-   kw:["therapy","therapist","counseling","counselling","psychologist","mental health","coaching","wellness","rehab","counselor"],
-   flow:"schedule confidential sessions, intake clients, follow up and manage payments",
-   ideas:[
-     "Confidential booking form + automated reminders and rescheduling links.",
-     "Client intake/screening questionnaire with risk flags routed to the practitioner.",
-     "Session package tracking and payment reminders.",
-     "Follow-up check-in messages and resource delivery."
-   ],
-   stack:"n8n/Make + secure forms + Google Calendar + encrypted storage + WhatsApp/Email",
-   qs:["How do clients book and complete intake today?","Do you need reminders, intake forms, or package/payment tracking most?"]},
-
-  {id:"education", name:"Education, School & Training",
-   kw:["school","university","college","tutoring","training","course","courses","student","students","teacher","exam","exams","e-learning","lesson","enrollment","enrolment","academy"],
-   flow:"enroll students, schedule classes, deliver lessons and collect fees/feedback",
-   ideas:[
-     "Enrollment intake → welcome sequence + class schedule + fee payment link.",
-     "Class/exam reminders and attendance alerts.",
-     "Student FAQ assistant grounded in your course materials (RAG).",
-     "Weekly progress updates to students/parents and fee balance reminders."
-   ],
-   stack:"n8n/Make + Sheets/Airtable/LMS API + Gmail/WhatsApp + RAG",
-   qs:["How do students enroll and receive updates today?","What repeats most: answering course questions, chasing fees, or scheduling/reminders?"]},
-
-  {id:"childcare", name:"Childcare, Daycare & Preschool",
-   kw:["daycare","childcare","kindergarten","nursery","preschool","babysitting","early learning","children","kids"],
-   flow:"enroll children, track attendance, communicate with parents and bill fees",
-   ideas:[
-     "Enrollment/registration form with child profile and emergency contacts.",
-     "Daily attendance and pickup authorization alerts to parents.",
-     "Fee reminders and event/closure announcements.",
-     "Daily photo/update broadcast and incident reporting workflow."
-   ],
-   stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS + forms",
-   qs:["How do you communicate with parents today (WhatsApp groups, calls, notes)?","What takes most admin time: attendance, fees, or daily updates?"]},
-
-  {id:"real_estate", name:"Real Estate & Property Management",
-   kw:["real estate","property","properties","rent","rental","tenant","landlord","apartment","house","listing","lease","airbnb","hostel","booking","agent"],
-   flow:"list properties, handle inquiries/viewings, manage tenants and rent",
-   ideas:[
-     "Inquiry capture & qualification from listings routed to the right agent.",
-     "Rent/lease reminders with payment confirmation logging.",
-     "Maintenance request intake with photos, priority and contractor routing.",
-     "Listing sync and weekly occupancy/vacancy report."
-   ],
-   stack:"n8n/Make + Airtable/Sheets/CRM + WhatsApp/Gmail + forms",
-   qs:["How do tenants/buyers usually reach you (WhatsApp, calls, website, social)?","What is the bigger headache: chasing rent, repetitive inquiries, or repairs?"]},
-
-  {id:"hospitality_events", name:"Hospitality, Travel & Events",
-   kw:["hotel","lodge","resort","travel","tour","tourism","guesthouse","travel agency","itinerary","tourist","booking","reservation","events","wedding","venue","conference"],
-   flow:"handle bookings/inquiries, coordinate guests or events, manage vendors and payments",
-   ideas:[
-     "Booking inquiry → availability check → quote → confirmation + reminders.",
-     "Guest/attendee info capture, itinerary/agenda delivery and feedback collection.",
-     "Vendor coordination and deposit/payment reminder pipeline.",
-     "Post-event follow-up and review/referral request automation."
-   ],
-   stack:"n8n/Make + Airtable/Sheets/Calendar + WhatsApp/Email + payment links",
-   qs:["How do bookings or event inquiries come in today?","Where does coordination break most: guest communication, vendor follow-up, or payments?"]},
-
-  {id:"logistics", name:"Logistics, Delivery & Transport",
-   kw:["logistics","transport","truck","trucking","courier","delivery","freight","cargo","warehouse","dispatch","fleet","shipping","customs","clearing","route","tracking","driver","drivers","shipment"],
-   flow:"receive orders, dispatch drivers/vehicles, track deliveries and update customers",
-   ideas:[
-     "Dispatch & route assignment with driver confirmation and proof-of-delivery logging.",
-     "Customer delivery updates via WhatsApp/SMS/email with ETA and status links.",
-     "Fuel/maintenance cost tracker and monthly utilization report.",
-     "Exception alerts when a delivery is delayed or status stops updating."
-   ],
-   stack:"n8n/Make + Google Sheets/Postgres + Maps/WhatsApp/SMS APIs",
-   qs:["How are deliveries dispatched today (WhatsApp, calls, paper, spreadsheet)?","What matters more first: dispatch, customer updates, or cost tracking?"]},
-
-  {id:"automotive", name:"Automotive, Garage & Car Services",
-   kw:["auto","car","cars","vehicle","garage","mechanic","repair","spare parts","car wash","car rental","dealership","tyres","tires","diagnostics","bodyshop"],
-   flow:"take vehicle bookings, diagnose/repair, sell parts and follow up customers",
-   ideas:[
-     "Service booking & job card: vehicle details, complaint, estimate approval, status updates.",
-     "Spare-parts inventory and low-stock supplier alerts.",
-     "Service reminder sequence (next oil change/insurance renewal) and feedback collection.",
-     "Daily job/revenue tracker per mechanic/bay."
-   ],
-   stack:"n8n/Make + Sheets/Airtable/Postgres + WhatsApp/SMS + payment APIs",
-   qs:["How do customers book repairs today and how do you track job status?","Do you want to automate bookings, parts stock, or customer follow-up first?"]},
-
-  {id:"construction", name:"Construction, Building & Trades",
-   kw:["construction","building","contractor","architect","engineering","plumbing","electrical","hvac","carpenter","mason","painting","interior design","renovation","site","builder","roofing","tiles"],
-   flow:"quote projects, schedule labor/materials, manage sites and collect payments",
-   ideas:[
-     "Client inquiry → site visit scheduler → quote/estimate generator → approval.",
-     "Material/equipment tracking and supplier purchase-order alerts per site.",
-     "Daily site progress log with photos and milestone payment reminders.",
-     "Subcontractor/labor attendance and task assignment via WhatsApp."
-   ],
-   stack:"n8n/Make + Airtable/Sheets + WhatsApp/Email + drive/photo forms",
-   qs:["How do you currently quote jobs and track materials/labor per site?","Where do projects slip: quotes, material delays, or payment milestones?"]},
-
-  {id:"manufacturing", name:"Manufacturing, Factory & Production",
-   kw:["manufacturing","factory","production","industrial","assembly","printing","packaging","mill","machinery","quality control","raw material","workshop","fabrication"],
-   flow:"procure raw materials, schedule production, control quality and ship orders",
-   ideas:[
-     "Production order tracker: raw material → work-in-progress → QC → finished stock.",
-     "Machine maintenance reminders and downtime incident logging.",
-     "Supplier reorder alerts based on raw material thresholds.",
-     "Daily output/scrap/waste report and customer shipment updates."
-   ],
-   stack:"n8n/Make + Postgres/Sheets + ERP/machine APIs + WhatsApp/Slack",
-   qs:["How do you track production orders, raw materials, and QC today?","What causes most delays: material shortages, machine downtime, or order updates?"]},
-
-  {id:"mining_energy", name:"Mining, Energy, Water & Utilities",
-   kw:["mining","miner","quarry","minerals","gold","tin","tantalum","energy","solar","power","electricity","water utility","waste","recycling","oil","gas","generator","utility"],
-   flow:"run site operations, monitor production/safety, manage equipment and compliance",
-   ideas:[
-     "Daily production/safety incident logging with photo evidence and escalation.",
-     "Equipment maintenance schedules and breakdown alerts.",
-     "Water/energy meter readings → usage report + anomaly alerts.",
-     "Compliance/audit document checklist with expiry reminders."
-   ],
-   stack:"n8n/Make + Postgres/Sheets + mobile forms + SMS/WhatsApp alerts",
-   qs:["What operational data do you record daily (production, safety, meter readings)?","Which process is most manual today: reports, maintenance, or compliance?"]},
-
-  {id:"fintech", name:"Banking, Fintech & Financial Services",
-   kw:["bank","banking","fintech","microfinance","sacco","mobile money","lending","loan","loans","insurance","payment","payments","wallet","remittance","credit","investment","savings"],
-   flow:"onboard clients, verify KYC, process transactions/loans and manage risk",
-   ideas:[
-     "KYC/onboarding document collection → extraction → validation → risk flag → human review.",
-     "Loan application intake & scoring summary with document checklist and status updates.",
-     "Payment/repayment reminder sequence with receipts and overdue escalation.",
-     "Fraud/anomaly alert triage (rules + LLM summary) with audit trail."
-   ],
-   stack:"n8n/Make + Postgres + APIs + document OCR/LLM + secure queue",
-   qs:["Which process is heaviest: onboarding/KYC, loan processing, or payment follow-up?","How are client documents and transaction records stored today?"]},
-
-  {id:"accounting", name:"Accounting, Bookkeeping & Tax",
-   kw:["accounting","bookkeeping","tax","taxation","audit","payroll","quickbooks","xero","reconciliation","invoice","invoices","expenses","cashflow","balance sheet","receipts","bookkeeper"],
-   flow:"collect receipts/invoices, reconcile, report, file taxes and chase payments",
-   ideas:[
-     "Receipt/invoice capture from WhatsApp/email → extract fields → categorize → ledger.",
-     "Bank/mobile-money statement reconciliation into clean books.",
-     "Automated invoice reminders and overdue escalation to clients.",
-     "Monthly P&L/cashflow summary and tax deadline checklist."
-   ],
-   stack:"n8n/Make + QuickBooks/Xero/Sheets + OCR/LLM + Gmail/WhatsApp",
-   qs:["Where do invoices/receipts live today (paper, WhatsApp, email, software)?","What takes most time: data entry, reconciliation, or chasing unpaid invoices?"]},
-
-  {id:"legal", name:"Legal, Law Firms & Compliance",
-   kw:["legal","law","lawyer","attorney","notary","contract","contracts","compliance","litigation","paralegal","case","legal aid","court"],
-   flow:"intake clients, manage cases/contracts, track deadlines and bill hours",
-   ideas:[
-     "Client intake & conflict-check form → matter creation → engagement letter.",
-     "Contract deadline and renewal tracker with automatic reminders.",
-     "Document extraction/summarization for case files and due diligence.",
-     "Time/billing tracker and invoice reminder workflow."
-   ],
-   stack:"n8n/Make + secure docs/Sheets + Gmail/Calendar + LLM summarization",
-   qs:["How do you manage case files, deadlines, and client intake today?","Which is more painful: contract deadlines, document review, or billing?"]},
-
-  {id:"hr_recruit", name:"HR, Recruitment & Staffing",
-   kw:["hr","human resources","recruiting","recruitment","staffing","candidate","candidates","resume","resumes","cv","job","applicant","applicants","interview","hiring","onboarding","employee","staff"],
-   flow:"attract applicants, screen CVs, schedule interviews and onboard hires",
-   ideas:[
-     "Application intake → CV parsing → criteria scoring → shortlist.",
-     "Automated interview scheduling and reminder sequences.",
-     "Polite rejection/acknowledgement emails and candidate status tracking.",
-     "New-hire onboarding checklist + account/email provisioning flow."
-   ],
-   stack:"n8n/Make + Airtable/Sheets + Gmail/Calendar + LLM scoring",
-   qs:["How do candidates apply now (email CVs, forms, WhatsApp, job boards)?","Where does hiring slow down: CV screening, scheduling, or onboarding?"]},
-
-  {id:"marketing", name:"Marketing, Branding & Advertising",
-   kw:["marketing","advertising","pr","public relations","branding","seo","ads","campaign","agency","creative","social media manager","influencer","media buying"],
-   flow:"generate leads, run campaigns, create content and report results",
-   ideas:[
-     "Lead capture from forms/DMs/ads with scoring and instant follow-up.",
-     "Campaign reporting: spend/leads/conversions pulled into weekly client report.",
-     "Content repurposing: one piece → social posts, email, and ad copy drafts.",
-     "Client onboarding & monthly report delivery automation."
-   ],
-   stack:"n8n/Make + Sheets/CRM + Meta/Google/LinkedIn APIs + LLM",
-   qs:["Where do leads and campaign data live today?","Which is most manual: reporting, content production, or client follow-up?"]},
-
-  {id:"content_media", name:"Content, Media & Creative Studio",
-   kw:["content","blog","writing","copywriting","video","photography","videography","podcast","news","media","publishing","radio","tv","film","studio","youtube","tiktok","editor"],
-   flow:"produce media, publish across channels, manage clients and sponsors",
-   ideas:[
-     "Content pipeline: idea → draft/asset → approval → scheduled publish → analytics digest.",
-     "Client/booking intake for shoots and video projects with deposit reminders.",
-     "Repurpose one long-form asset into clips/captions/newsletter automatically.",
-     "Sponsor/affiliate deliverable tracker with deadline alerts."
-   ],
-   stack:"Make/n8n + Notion/Sheets + YouTube/social APIs + LLM + cloud storage",
-   qs:["How do you plan/publish content and track client projects today?","Do you want to automate publishing, client admin, or repurposing first?"]},
-
-  {id:"it_saas", name:"IT Services, Software & SaaS",
-   kw:["it","it support","msp","software","saas","app","development","developer","cloud","devops","cybersecurity","network","sysadmin","helpdesk","web","api","tech company","startup"],
-   flow:"build/support software, manage clients/users, monitor systems and bill subscriptions",
-   ideas:[
-     "Client onboarding: contract → workspace/accounts → welcome docs → kickoff.",
-     "Support ticket triage with severity routing and SLA reminders.",
-     "Usage/billing anomaly alerts and subscription renewal follow-ups.",
-     "Internal release/changelog and status reporting to clients."
-   ],
-   stack:"GitHub/APIs + n8n/Make + Slack/Email + Postgres + monitoring webhooks",
-   qs:["What does your team do repeatedly: client onboarding, support triage, or reporting?","Which systems/APIs must be connected?"]},
-
-  {id:"ai_data", name:"AI, Data & Analytics",
-   kw:["ai","artificial intelligence","machine learning","data","analytics","bi","dashboard","research","model","dataset","llm","chatbot","automation","data science"],
-   flow:"collect/process data, build models or analytics, deliver insights and maintain pipelines",
-   ideas:[
-     "RAG knowledge assistant: documents → vector store → cited answers with guardrails.",
-     "Scheduled data pipeline: API/DB → transform → KPI dashboard + LLM summary.",
-     "Document extraction/classification workflow for unstructured data.",
-     "Model/eval monitoring report (latency, cost, accuracy) sent weekly."
-   ],
-   stack:"Python + Postgres/Supabase + vector DB + n8n/Make + LLM APIs + Cloudflare Workers",
-   qs:["Where does your data live today and what is the main bottleneck?","Do you need RAG/chatbot, data pipelines, or reporting automation first?"]},
-
-  {id:"telecom_bpo", name:"Telecom, ISP & Call Center / BPO",
-   kw:["telecom","telecommunication","isp","voip","call center","call centre","bpo","mobile network","airtime","sim","router","broadband","customer care"],
-   flow:"handle high-volume customer contacts, provisioning, billing and technical support",
-   ideas:[
-     "High-volume inquiry triage (chat/calls/tickets) with priority routing and auto-replies.",
-     "Outage/status broadcast and proactive customer notifications.",
-     "SIM/device provisioning checklist and activation status tracking.",
-     "Agent QA summary + daily backlog/SLA report."
-   ],
-   stack:"n8n/Make + Zendesk/Freshdesk + CRM APIs + WhatsApp/SMS + LLM summarization",
-   qs:["Which channels drive most volume (calls, WhatsApp, email, tickets)?","What breaks more: first response time, escalations, or reporting?"]},
-
-  {id:"ngo_gov", name:"NGO, Government & Public Sector",
-   kw:["ngo","nonprofit","non-profit","charity","government","public sector","municipality","district","ministry","donor","grants","program","project","community","cooperative","association","church","foundation"],
-   flow:"manage programs/beneficiaries, track field data, report to donors and coordinate stakeholders",
-   ideas:[
-     "Beneficiary/participant registration from field forms → dedupe → status tracking.",
-     "Field activity reports via WhatsApp/SMS collected into structured database.",
-     "Donor/grant reporting automation: pull metrics → format narrative → export PDF.",
-     "Event/training invitations, attendance, and follow-up reminders."
-   ],
-   stack:"n8n/Make + Airtable/Postgres + mobile forms + SMS/WhatsApp + Google Docs/PDF",
-   qs:["How is beneficiary/program data collected today (paper, Excel, forms)?","Which is most demanding: field data collection, donor reporting, or community communication?"]},
-
-  {id:"professional_services", name:"Consulting & Professional Services",
-   kw:["consulting","consultant","agency","freelance","freelancer","advisor","advisory","professional services","coaching","accountant","surveyor","project management"],
-   flow:"win clients, scope projects, deliver services and bill hours/milestones",
-   ideas:[
-     "Lead intake → qualification form → discovery call booking → proposal draft.",
-     "Project onboarding: contract → folder/doc template → kickoff email → task list.",
-     "Time/milestone tracking and invoice/reminder sequence.",
-     "Client weekly status update digest and feedback collection."
-   ],
-   stack:"n8n/Make + Notion/Sheets/CRM + Google Calendar + Gmail + payment links",
-   qs:["Where do leads and project updates live now?","What consumes most admin time: proposals, onboarding, or invoicing?"]},
-
-  {id:"security", name:"Security Services & Surveillance",
-   kw:["security","guarding","cctv","alarm","surveillance","guard","patrol","access control","investigation","private security","bodyguard"],
-   flow:"manage guards/patrols, incidents, client sites and equipment",
-   ideas:[
-     "Guard shift scheduling and check-in/check-out confirmation with GPS/photo.",
-     "Incident report intake from guards (photo + note) → supervisor alert → client summary.",
-     "Equipment (radio/CCTV) maintenance and expiry reminders.",
-     "Monthly client security report and invoice/contract renewal reminders."
-   ],
-   stack:"n8n/Make + mobile forms + WhatsApp/SMS + Sheets/Postgres + maps",
-   qs:["How do guards report incidents and attendance today?","Which is more urgent: shift tracking, incident reports, or client reporting?"]},
-
-  {id:"cleaning_facilities", name:"Cleaning, Laundry & Facilities",
-   kw:["cleaning","cleaning services","laundry","janitorial","fumigation","housekeeping","facilities","maintenance","waste collection","pest control","sanitation"],
-   flow:"schedule staff at client sites, handle bookings, supplies and recurring billing",
-   ideas:[
-     "Booking/quote intake with service type, address, and recurring schedule.",
-     "Staff assignment & check-in confirmation per job.",
-     "Supply stock alerts (detergent, bags, tools) and usage log.",
-     "Monthly client billing summary and service reminder."
-   ],
-   stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS + Calendar + payment links",
-   qs:["How are jobs scheduled and staff assigned today?","What causes more issues: scheduling, supplies, or billing/reminders?"]},
-
-  {id:"home_services", name:"Home Services & Repairs",
-   kw:["plumber","plumbing","electrician","hvac","appliance repair","handyman","repair","installation","technician","home service","maintenance","welder","carpenter","ac repair"],
-   flow:"receive repair requests, schedule technicians, quote jobs and follow up",
-   ideas:[
-     "Service request intake → triage by type/urgency → technician assignment with address/photo.",
-     "Quote/estimate approval flow and arrival/status updates to customer.",
-     "Warranty/maintenance reminder after job completion.",
-     "Parts used + daily job/revenue log."
-   ],
-   stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS + maps + payment links",
-   qs:["How do customers request repairs today and how do you assign technicians?","What is more repetitive: intake/dispatch, quotes, or follow-up?"]},
-
-  {id:"artisan_crafts", name:"Artisan Crafts, Furniture & Handmade",
-   kw:["craft","crafts","artisan","handmade","furniture","woodworking","carpentry","pottery","ceramics","jewelry making","art","sculpture","weaving","workshop","carpenter","cabinet","upholstery"],
-   flow:"take custom orders, build pieces, manage materials and deliver to buyers",
-   ideas:[
-     "Custom order intake: reference photos, dimensions, deposit, target delivery date.",
-     "Production status updates (design → build → finish → ready) sent automatically.",
-     "Material cost & margin calculator per piece; materials reorder alerts.",
-     "Catalog/price list and Instagram/WhatsApp DM auto-responder for pricing/availability."
-   ],
-   stack:"n8n/Make + Airtable/Sheets + WhatsApp/Instagram + Gmail + payment links",
-   qs:["How do buyers order from you now (Instagram DM, WhatsApp, walk-in)?","What eats more time: answering price questions, tracking orders, or material costs?"]},
-
-  {id:"pets_vet", name:"Pets, Veterinary & Animal Care",
-   kw:["pet","pets","veterinary","vet","animal clinic","grooming","pet shop","dog","cat","vaccination","boarding"],
-   flow:"book visits/grooming, maintain pet records, sell products and send reminders",
-   ideas:[
-     "Pet owner & pet profile records + vaccination/check-up reminders.",
-     "Grooming/boarding booking with pickup/drop-off schedule and reminders.",
-     "Pet shop stock alerts and reorder follow-ups.",
-     "Post-visit care instructions and feedback collection."
-   ],
-   stack:"n8n/Make + Airtable/Sheets + WhatsApp/SMS + Calendar",
-   qs:["How do clients book and how are vaccination/grooming reminders handled?","Where is pet/medical history recorded today?"]},
-
-  {id:"rental_equipment", name:"Equipment, Event & Asset Rentals",
-   kw:["rental","hire","equipment rental","tools","party supplies","tent","chairs","sound system","camera rental","car hire","machinery hire","event rentals"],
-   flow:"catalog items, check availability, take deposits and coordinate delivery/return",
-   ideas:[
-     "Availability calendar + booking form with deposit payment link.",
-     "Delivery/pickup scheduling and return condition checklist with photos.",
-     "Automatic overdue return reminders and late fee calculation.",
-     "Maintenance schedule and damage/repair log per item."
-   ],
-   stack:"n8n/Make + Airtable/Sheets/Calendar + WhatsApp/Gmail + payment APIs",
-   qs:["How do you currently check availability and track returns/damages?","What is more painful: double-bookings, deposit collection, or return follow-up?"]},
-
-  {id:"import_export", name:"Import/Export, Trading & Distribution",
-   kw:["import","export","trading","trading company","distribution","distributor","fmcg","wholesaler","commodity","broker","sourcing","procurement","supplier","shipment"],
-   flow:"source goods, manage suppliers/shipments, track inventory and sell to buyers",
-   ideas:[
-     "Supplier quote comparison and purchase order tracker with shipment milestones.",
-     "Customs/document checklist with expiry/deadline alerts.",
-     "Buyer order intake, deposit tracking, and delivery status updates.",
-     "Stock/warehouse ledger and monthly margin report."
-   ],
-   stack:"n8n/Make + Sheets/Airtable/Postgres + Gmail/WhatsApp + docs OCR",
-   qs:["Which documents/shipments cause most admin work (POs, customs, invoices)?","How do you track stock and buyer orders across suppliers today?"]},
-
-  {id:"funeral", name:"Funeral & Memorial Services",
-   kw:["funeral","mortuary","memorial","casket","burial services","undertaker","cremation","cemetery"],
-   flow:"coordinate family requests, logistics, documents and payments with sensitivity",
-   ideas:[
-     "Family intake form → checklist of documents, preferences, and timeline.",
-     "Vendor/transport scheduling and payment plan reminders.",
-     "Memorial event invitations/updates and guest management.",
-     "Monthly compliance/records audit for mortuary operations."
-   ],
-   stack:"n8n/Make + secure Sheets/Airtable + WhatsApp/SMS + Calendar",
-   qs:["How are family requests and document checklists managed today?","Which coordination step is most manual: logistics, documents, or payments?"]},
-
-  {id:"personal_services", name:"Personal Services, Concierge & Errands",
-   kw:["concierge","errands","personal assistant","virtual assistant","home care","delivery on demand","cleaning?","babysitting?","personal shopper","lifestyle"],
-   flow:"take client requests, assign providers, coordinate completion and recurring billing",
-   ideas:[
-     "Request intake (WhatsApp/form) → categorize → assign provider → status updates.",
-     "Recurring booking reminders and client preferences profile.",
-     "Provider schedule/payout tracking and customer feedback.",
-     "Monthly subscription/receipt summary for clients."
-   ],
-   stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS + Calendar + payments",
-   qs:["How do clients send requests today and how do you assign them?","What is more tedious: intake/dispatch, reminders, or invoicing?"]},
-
-  {id:"sports_events", name:"Sports, Clubs & Event Management",
-   kw:["sports","football","team","academy","coach","tournament","event management","party planner","conference","venue","ticketing","league","club"],
-   flow:"register participants/tickets, schedule activities, coordinate teams/vendors and communicate updates",
-   ideas:[
-     "Player/member registration + fee reminders and squad list generation.",
-     "Tournament/event schedule broadcast and match reminders via WhatsApp/SMS.",
-     "Vendor/sponsor deliverables checklist and event budget tracker.",
-     "Ticket/RSVP intake with QR/confirmation and attendance report."
-   ],
-   stack:"n8n/Make + Sheets/Airtable + WhatsApp/SMS + Calendar + payment links",
-   qs:["How do you register participants/tickets and send updates today?","Which is most manual: registrations/fees, schedules, or sponsor/vendor coordination?"]}
 ];
 
-/* ---------------- Cross-cutting signals ---------------- */
-const CHANNELS_TOOLS = [
-  {name:"WhatsApp", kw:["whatsapp","wa","whatsapp business"]},
-  {name:"Instagram", kw:["instagram","ig","dms"]},
-  {name:"Facebook/Messenger", kw:["facebook","fb","messenger"]},
-  {name:"TikTok", kw:["tiktok"]},
-  {name:"Email/Gmail", kw:["email","gmail","mail","outlook"]},
-  {name:"SMS/Phone", kw:["sms","phone","call","calls","phone calls"]},
-  {name:"Website/Forms", kw:["website","form","forms","landing page","web form"]},
-  {name:"Excel", kw:["excel","spreadsheet","spreadsheets"]},
-  {name:"Google Sheets", kw:["google sheet","google sheets","sheets","gsheet"]},
-  {name:"Airtable", kw:["airtable"]},
-  {name:"Notion", kw:["notion"]},
-  {name:"Paper/Notebook", kw:["paper","notebook","book","diary","receipts box"]},
-  {name:"QuickBooks/Xero", kw:["quickbooks","xero","sage","tally","accounting software"]},
-  {name:"Shopify/Woo", kw:["shopify","woocommerce","woo commerce"]},
-  {name:"HubSpot/Salesforce", kw:["hubspot","salesforce","dynamics","crm"]},
-  {name:"Zendesk/Freshdesk", kw:["zendesk","freshdesk","helpdesk","ticketing"]},
-  {name:"Slack/Teams", kw:["slack","teams","microsoft teams"]},
-  {name:"Google Calendar", kw:["calendar","google calendar","outlook calendar"]},
-  {name:"Payment/MoMo", kw:["mobile money","momo","mpesa","stripe","paypal","bank transfer","payment link"]},
-  {name:"Postgres/MySQL/SQL", kw:["postgres","postgresql","mysql","sql","database","supabase"]}
-];
-
-const PAINS = [
-  ["manual","by hand","copy paste","copying","double entry","typing"],
-  ["excel","spreadsheet","sheets","paper","notebook","diary"],
-  ["missed","miss","lost","forgot","forget","no follow up","no follow-up","slow follow up"],
-  ["late payment","overdue","unpaid","chase","chasing","debts","debtor"],
-  ["repetitive","same questions","too many questions","ask all day","repeating","every day"],
-  ["no visibility","no tracking","not tracked","can't track","cannot track","no record","no records"],
-  ["slow","bottleneck","backlog","hours","time consuming","takes too long"],
-  ["error","errors","mistakes","wrong","duplicate","duplicates"],
-  ["compliance","audit","kyc","fraud","risk","regulatory"],
-  ["stockout","out of stock","stock out","overstock","expired","expiry"],
-  ["double booking","double-book","no show","no-show","missed appointment","cancellation"],
-  ["delay","delayed","late delivery","lost parcel","damaged"]
-];
-
-const ACTION_WORDS = [
-  "buy","purchase","source","sell","grow","fatten","produce","make","manufacture",
-  "deliver","ship","dispatch","track","monitor","record","log","invoice","bill",
-  "collect","pay","remind","follow up","chase","schedule","book","appoint",
-  "qualify","route","assign","screen","interview","onboard","verify","check",
-  "extract","parse","ocr","classify","summarize","answer","support","report",
-  "analyze","reconcile","approve","renew","rent","lease","reserve","order",
-  "fulfill","pack","clean","repair","install","maintain","treat","diagnose",
-  "prescribe","teach","train","coach","recruit","hire","post","publish",
-  "advertise","market","design","build","construct","supply","distribute"
-];
-
-const SIGNAL_IDEAS = [
-  {trig:["whatsapp","instagram","facebook","messenger","dm","dms","social"],
-   idea:"Channel intake & auto-reply: capture messages from social/WhatsApp into a structured queue, answer FAQs, and route real requests to you."},
-  {trig:["excel","spreadsheet","sheets","paper","notebook","manual","copy paste","by hand"],
-   idea:"Replace manual spreadsheet/paper tracking with a structured database (Airtable/Postgres/Sheets) and automated sync/dedupe."},
-  {trig:["missed","lost","forgot","follow up","follow-up","lead","leads","inquiry","inquiries"],
-   idea:"Lead/inquiry capture + automatic follow-up sequence so no conversation or request goes cold."},
-  {trig:["invoice","invoices","payment","payments","overdue","late payment","chase","unpaid","collect"],
-   idea:"Automated invoice/reminder sequence with escalation, payment status tracking, and receipt generation."},
-  {trig:["document","documents","pdf","pdfs","kyc","compliance","audit","contract","contracts"],
-   idea:"Document extraction + validation + audit trail (OCR/LLM) with human review for low-confidence cases."},
-  {trig:["question","questions","faq","support","ticket","tickets","repetitive","same questions"],
-   idea:"Knowledge/RAG bot + ticket triage grounded in your docs/policies with source citations and low-confidence escalation."},
-  {trig:["delivery","deliveries","dispatch","route","tracking","courier","shipment"],
-   idea:"Dispatch & tracking alerts with ETA updates, proof-of-delivery logging, and exception flags."},
-  {trig:["report","reporting","kpi","dashboard","weekly","daily","monthly"],
-   idea:"Scheduled KPI/report pipeline: SQL/Sheets → summary → Slack/Email digest."},
-  {trig:["inventory","stock","warehouse","reorder","supplier"],
-   idea:"Inventory tracking with low-stock reorder alerts and supplier purchase-order suggestions."},
-  {trig:["appointment","appointments","booking","bookings","schedule","calendar","no show"],
-   idea:"Booking/scheduling flow with automated reminders and waitlist auto-fill to cut no-shows."}
-];
-
-/* ---------------- Factual KB about Aaron ---------------- */
+/* ---------- Core KB about Aaron (strict tag matching) ---------- */
 const KB = [
-  {tags:["who is aaron","about aaron","bio","background","yourself","profile","introduce"],
-   ans:"Aaron Rumenera is an Automation Systems Engineer based in Kigali, Rwanda (UTC+2).\nHe builds deterministic automation pipelines connecting forms, inboxes, documents, databases, APIs, and LLMs.\nBackground spans AI automation (n8n, Make, Zapier, Python, Node, SQL, RAG) and operations/compliance (KYC & Fraud at U.S. Bank, WeDoSupport, Kaksi Group).\nCurrently studying BSc Informatics at Mount Kenya University."},
-
-  {tags:["career","work history","experience","jobs","u s bank","us bank","kyc","fraud officer","wedosupport","kaksi"],
-   ans:"Aaron's career combines operations/compliance with systems automation:\n• KYC & Fraud Officer — U.S. Bank (Remote, 2025): identity verification, CDD, compliance docs, risk escalations, ticketing support.\n• Customer Support Specialist — WeDoSupport Ltd (Remote, 2023–2024): live chat/email support, payment disputes, fraud escalation.\n• Customer Service Agent — Kaksi Group Ltd (Nairobi, 2023): on-call technical troubleshooting.\n• AI Automation Engineer — Independent/Contract (2023–Present): production n8n/Make/Zapier/RAG pipelines."},
-
-  {tags:["education","university","degree","informatics","mount kenya","study","student"],
-   ans:"Aaron is pursuing a BSc in Informatics at Mount Kenya University (2025–present), alongside hands-on automation engineering."},
-
-  {tags:["language","languages","french","kinyarwanda","kirundi","english","multilingual"],
-   ans:"Aaron speaks four languages:\n• English — first language\n• French — B2 Upper Intermediate\n• Kinyarwanda — native\n• Kirundi — fluent\nUseful for multilingual routing, translation pipelines, and EMEA/African workflows."},
-
-  {tags:["location","based","timezone","kigali","rwanda","poland","poznan","remote"],
-   ans:"Aaron is based in Kigali, Rwanda (CAT / UTC+2), with prior remote work from Poznan, Poland.\nRemote-first and async-friendly, overlapping with EMEA and most of the US day."},
-
-  {tags:["certification","certifications","certificates","zapier","n8n academy","n8n102","jumpstart","basic zaps","intermediate zaps"],
-   ans:"Verified automation certifications:\n• n8n Academy N8N102 — Integrations: APIs & Connected Workflows (Oct 2026, ID 9e61f700320f4a67b3188f8359285419)\n• Zapier Academy — Building Intermediate Zaps (Nov 2026, ID 3C1FF084)\n• Zapier Academy — Building Basic Zaps (Nov 2026, ID EE8C6403)\n• Zapier Academy — Jumpstart (Nov 2026, ID B101BC93)"},
-
-  {tags:["lead router","lead intake","lead qualifier","crm slack","lead automation"],
-   ans:"Lead Intake → CRM → Slack (shipped): webhook trigger, API enrichment, dedupe, Airtable/CRM write, territory-based Slack routing, retry + dead-letter channel."},
-
-  {tags:["inbox triage","email triage","gmail classification","inbox automation"],
-   ans:"Inbox Triage with AI (shipped): Gmail messages classified by LLM, labelled, urgent escalated to Slack, routine drafted for review; low-confidence routed to a human queue."},
-
-  {tags:["woo","ai assistant","portfolio assistant","cloudflare worker"],
-   ans:"WOO is this site's assistant: Cloudflare Worker + Gemini architecture with deterministic local fallback so it stays functional if AI quota/network fails."},
-
-  {tags:["client onboarding","onboarding automation","contract onboarding"],
-   ans:"Client Onboarding automation (shipped): signed contract → account provisioning → sequenced emails → project/tasks → kickoff scheduling → Slack notify, with pause/alert fallback."},
-
-  {tags:["weekly kpi","kpi report","weekly report","cron report","metrics summary"],
-   ans:"Weekly KPI Report (shipped): scheduled cron trigger → SQL metrics → LLM summary → Slack/email digest, with empty-data alert fallback."},
-
-  {tags:["rag","retrieval augmented","knowledge base agent","vector search","citations","rag ingestion","rag chatbot"],
-   ans:"RAG work (shipped):\n• Ingestion: documents/PDFs → chunked & embedded → vector store with metadata + auto-reindex.\n• Chatbot: query embedding → retrieval → LLM answer with source citations, low-confidence guardrail, and logging of unanswered queries."},
-
-  {tags:["what else can aaron build","what can aaron build","capabilities","services","other builds","build for me","custom build"],
-   ans:"Beyond shipped projects, Aaron builds across:\n1) Document Intelligence: OCR/PDF extraction, classification, summarization, structured validation.\n2) RAG & Knowledge Agents: internal wiki/policy bots with citations.\n3) Finance & Compliance: KYC document review assist, anomaly/fraud alerts, invoice chasing/reconciliation, audit trails.\n4) Sales & CRM: lead enrichment/scoring/routing, follow-up autopilots, CRM sync.\n5) Support & Comms: multi-channel ticket triage, SLA watchdogs, multilingual EN/FR/RW routing.\n6) Data & Custom Code: Python/SQL ETL, Postgres/Supabase syncs, scheduled reports, Node/Python APIs, Cloudflare Workers."},
-
-  {tags:["document intelligence","ocr","pdf extraction","classify documents","summarise documents","documents"],
-   ans:"Document Intelligence: ingest PDFs/scans/forms → OCR/extraction to structured JSON → LLM classify/summarize → validate required fields → route low-confidence to human review."},
-
-  {tags:["finance","kyc","fraud","compliance","invoice","reconciliation","audit"],
-   ans:"Finance, KYC & Compliance automation (backed by U.S. Bank KYC/Fraud background): document review assistants, invoice chasing/reconciliation, anomaly/fraud alert triage, human approval queues, compliance logging."},
-
-  {tags:["support triage","zendesk","freshdesk","helpdesk","ticket"],
-   ans:"Support ops builds: ticket triage (Zendesk/Freshdesk/Email/WhatsApp), urgency routing, auto-drafted replies from docs (RAG), SLA escalation, unanswered-question logging."},
-
-  {tags:["n8n","self hosted"],
-   ans:"n8n is Aaron's primary orchestration tool (self-hosted & cloud) — certified in n8n N8N102 (APIs & Connected Workflows). Used for webhooks, enrichment, retries, dead-letter queues, and LLM steps."},
-
-  {tags:["make","zapier","no code","low code"],
-   ans:"Aaron uses Make, Zapier (Academy certified: Jumpstart, Basic Zaps, Intermediate Zaps), and n8n — dropping into Python/Node/SQL when logic needs durable code."},
-
-  {tags:["python","node","javascript","code","sql","postgres","supabase","mysql","docker"],
-   ans:"Code & data stack: Python, JavaScript/Node.js, SQL (PostgreSQL, MySQL, Supabase), Airtable, Google Apps Script, Docker, Git/GitHub."},
-
-  {tags:["reliable","reliability","failure","fallback","guardrail","safe","risk","error","retry","dead letter"],
-   ans:"Reliability engineering:\n• Deterministic control flow — LLMs reason inside a step, never control routing/writes.\n• Retries with backoff + dead-letter channels.\n• Confidence gates/guardrails; low-confidence routes to a human.\n• Clean handover: workflow exports, env vars, README, runbook."},
-
-  {tags:["rate","rates","price","pricing","cost","budget","quote","charge","fee","payment"],
-   ans:"Pricing is fixed-scope after a short discovery call (single workflow, audit of existing setup, RAG/doc/agent build, or retainer).\nTechnical architecture, contract, and payment details are handled directly by Aaron. Email aaronrumenera07@gmail.com or describe your process here."},
-
-  {tags:["timeline","how long","duration","deadline","deliver","when"],
-   ans:"Typical timelines:\n• Simple workflow: 3–5 days\n• Multi-step LLM/RAG build: 1–2 weeks\n• Audit: 2–3 days\nA concrete date is written in the scope doc."},
-
-  {tags:["handover","after build","ownership","maintain","runbook","documentation"],
-   ans:"Handover includes: exported workflow JSON/code, documented env vars, README + runbook, optional 30-day support window."},
-
-  {tags:["contact","email","reach","hire","linkedin","github","website","cv","resume","talk","phone"],
-   ans:"Contact Aaron:\n• Email: aaronrumenera07@gmail.com\n• Phone: +48 729 532 909\n• Website: https://aaron90210.github.io\n• GitHub: https://github.com/Aaron90210\n• LinkedIn: https://www.linkedin.com/in/aaron-rumenera-2b5a401aa\nResponse usually under 24h."},
-
-  {tags:["available","availability","start date","open to","full time","contract","freelance"],
-   ans:"Aaron is open to contract automation builds, fixed-scope audits, and full-time remote AI/automation engineering roles. Based in Kigali (UTC+2)."},
-
-  {tags:["help","commands","what can you do","how to use"],
-   ans:"I am WOO, Aaron's world-brain assistant. You can:\n• Describe ANY business/industry process (e.g., 'I run a cattle fattening business buying skinny cows and selling when fat' or 'clinic bookings via WhatsApp') and I will map tailored automation for it.\n• Ask about Aaron's career, certifications, stack, shipped projects, rates, or handover.\n• Type 'brief' to turn our conversation into a project brief for Aaron.\n• Type 'start' to begin scoping, 'play' for a game, 'theme' to switch colors."},
-
-  {tags:["hello","hi","hey","yo","morning","greetings"],
-   ans:"Hi — WOO here. Tell me about your business or process, or ask about Aaron's work — I will map what he can automate for you."}
+  { tags:["who is aaron","about aaron","bio","background","yourself","profile","introduce"], ans:
+    "Aaron Rumenera is an Automation Systems Engineer based in Kigali, Rwanda (UTC+2).\nHe builds deterministic automation pipelines connecting forms, inboxes, documents, databases, APIs, and LLMs.\nBackground spans AI automation (n8n, Make, Zapier, Python, Node, SQL, RAG) and operations/compliance (KYC & Fraud at U.S. Bank, iGaming support at WeDoSupport, tech support at Kaksi Group).\nCurrently studying BSc Informatics at Mount Kenya University." },
+  { tags:["career","work history","experience","jobs","u s bank","us bank","kyc","fraud officer","wedosupport","kaksi"], ans:
+    "Aaron's career combines compliance/operations with automation:\n• KYC & Fraud Officer — U.S. Bank (Remote, 2025): identity verification, CDD, compliance docs, risk escalations.\n• Customer Support Specialist — WeDoSupport Ltd (Remote, 2023–2024): live chat/email support, payment disputes, fraud escalation.\n• Customer Service Agent — Kaksi Group Ltd (Nairobi, 2023): technical troubleshooting.\n• AI Automation Engineer — Independent/Contract (2023–Present): production n8n/Make/Zapier/RAG pipelines." },
+  { tags:["education","university","degree","informatics","mount kenya","study","student"], ans:
+    "Aaron is pursuing a BSc in Informatics at Mount Kenya University (2025–present), alongside hands-on automation engineering." },
+  { tags:["language","languages","french","kinyarwanda","kirundi","english","multilingual"], ans:
+    "Aaron speaks: English (first), French (B2), Kinyarwanda (native), Kirundi (fluent). Useful for multilingual routing and EMEA/African workflows." },
+  { tags:["location","based","timezone","kigali","rwanda","poland","poznan","remote"], ans:
+    "Aaron is based in Kigali, Rwanda (CAT / UTC+2), with prior remote work from Poznan, Poland. Remote-first, overlapping with EMEA and most of the US day." },
+  { tags:["certification","certifications","certificates","zapier","n8n academy","n8n102","jumpstart","basic zaps","intermediate zaps"], ans:
+    "Verified certifications:\n• n8n Academy N8N102 — Integrations: APIs & Connected Workflows (Oct 2026, ID 9e61f700320f4a67b3188f8359285419)\n• Zapier Academy — Building Intermediate Zaps (Nov 2026, ID 3C1FF084)\n• Zapier Academy — Building Basic Zaps (Nov 2026, ID EE8C6403)\n• Zapier Academy — Jumpstart (Nov 2026, ID B101BC93)" },
+  { tags:["lead router","lead intake","lead qualifier","crm slack","lead automation"], ans:
+    "Lead Intake → CRM → Slack (shipped): webhook trigger → API enrichment → dedupe → Airtable/CRM write → territory Slack routing, with retry + dead-letter channel." },
+  { tags:["inbox triage","email triage","gmail classification","inbox automation"], ans:
+    "Inbox Triage with AI (shipped): Gmail messages classified by LLM, labelled, urgent escalated to Slack, routine drafted for review; low-confidence routed to a human queue." },
+  { tags:["woo","ai assistant","portfolio assistant","cloudflare worker"], ans:
+    "WOO is this site's assistant: Cloudflare Worker + Gemini architecture with deterministic local fallback so it stays functional if AI quota/network fails." },
+  { tags:["client onboarding","onboarding automation","contract onboarding"], ans:
+    "Client Onboarding automation (shipped): signed contract → account provisioning → sequenced emails → project/tasks → kickoff scheduling → Slack notify, with pause/alert fallback." },
+  { tags:["weekly kpi","kpi report","weekly report","cron report","metrics summary"], ans:
+    "Weekly KPI Report (shipped): scheduled cron trigger → SQL metrics → LLM summary → Slack/email digest, with empty-data alert fallback." },
+  { tags:["rag","retrieval augmented","knowledge base agent","vector search","citations","rag ingestion","rag chatbot"], ans:
+    "RAG work (shipped):\n• Ingestion: docs/PDFs → chunked & embedded → vector store with metadata + auto-reindex.\n• Chatbot: query embedding → retrieval → LLM answer with citations, low-confidence guardrail, logging unanswered queries." },
+  { tags:["what else can aaron build","what can aaron build","capabilities","services","other builds","build for me","custom build"], ans:
+    "Aaron can build across:\n1) Document Intelligence (OCR/extraction/classification)\n2) RAG & Knowledge Agents (cited answers, guardrails)\n3) Finance/KYC/Compliance (invoice chasing, doc review, anomaly alerts)\n4) Sales & CRM (lead routing, follow-ups, sync)\n5) Support Ops (multi-channel triage, SLA watchdogs)\n6) Data & Custom Code (Python/SQL ETL, Postgres/Supabase, APIs, Cloudflare Workers).\nDescribe your business process and I will map a concrete build." },
+  { tags:["document intelligence","ocr","pdf extraction","classify documents","summarise documents","documents"], ans:
+    "Document Intelligence: PDFs/scans/forms → OCR/extraction to structured JSON → LLM classify/summarize → validate required fields → low-confidence to human review." },
+  { tags:["finance","kyc","fraud","compliance","invoice","reconciliation","audit"], ans:
+    "Finance/KYC/Compliance builds (backed by U.S. Bank KYC/Fraud background): document review assistants, invoice chasing/reconciliation, anomaly/fraud alert triage, approval queues, audit trails." },
+  { tags:["support triage","zendesk","freshdesk","helpdesk","ticket"], ans:
+    "Support ops builds: ticket triage (Zendesk/Freshdesk/Email/WhatsApp), urgency routing, auto-drafted replies from docs (RAG), SLA escalation, unanswered-question logging." },
+  { tags:["n8n","self hosted"], ans:
+    "n8n is Aaron's primary orchestration tool (self-hosted & cloud) — certified N8N102. Used for webhooks, enrichment, retries, dead-letter queues, and LLM steps." },
+  { tags:["make","zapier","no code","low code"], ans:
+    "Aaron uses Make, Zapier (Academy certified: Jumpstart, Basic Zaps, Intermediate Zaps), and n8n — dropping into Python/Node/SQL when logic needs durable code." },
+  { tags:["python","node","javascript","code","sql","postgres","supabase","mysql","docker"], ans:
+    "Code & data stack: Python, JavaScript/Node.js, SQL (PostgreSQL, MySQL, Supabase), Airtable, Google Apps Script, Docker, Git/GitHub." },
+  { tags:["reliable","reliability","failure","fallback","guardrail","safe","risk","error","retry","dead letter"], ans:
+    "Reliability engineering:\n• Deterministic control flow — LLMs reason inside a step, never control routing/writes.\n• Retries with backoff + dead-letter channels.\n• Confidence gates; low-confidence routes to a human.\n• Clean handover: exports, env vars, README, runbook." },
+  { tags:["rate","rates","price","pricing","cost","budget","quote","charge","fee","payment"], ans:
+    "Pricing is fixed-scope after a short discovery call (single workflow, audit of existing setup, RAG/doc/agent build, or retainer).\nTechnical architecture, contract, and payment details are handled directly by Aaron. Email aaronrumenera07@gmail.com or type 'start'." },
+  { tags:["timeline","how long","duration","deadline","deliver","when"], ans:
+    "Typical timelines:\n• Simple workflow: 3–5 days\n• Multi-step LLM/RAG build: 1–2 weeks\n• Audit: 2–3 days\nA concrete date is written in the scope doc." },
+  { tags:["handover","after build","ownership","maintain","runbook","documentation"], ans:
+    "Handover includes: exported workflow JSON/code, documented env vars, README + runbook, optional 30-day support window." },
+  { tags:["contact","email","reach","hire","linkedin","github","website","cv","resume","talk","phone"], ans:
+    "Contact Aaron:\n• Email: aaronrumenera07@gmail.com\n• Phone: +48 729 532 909\n• Website: https://aaron90210.github.io\n• GitHub: https://github.com/Aaron90210\n• LinkedIn: https://www.linkedin.com/in/aaron-rumenera-2b5a401aa\nResponse usually under 24h." },
+  { tags:["available","availability","start date","open to","full time","contract","freelance"], ans:
+    "Aaron is open to contract automation builds, fixed-scope audits, and full-time remote AI/automation engineering roles. Based in Kigali (UTC+2)." },
+  { tags:["help","commands","what can you do","how to use"], ans:
+    "I am WOO, Aaron's assistant.\n• Ask about Aaron's career, certifications, stack, or shipped work\n• Describe a business/process (e.g., 'I buy skinny cows, fatten them, and sell') and I will map bottlenecks + what Aaron can automate\n• Type 'start' to scope a project into an email brief for Aaron\n• Type 'why' to see why I recommended the last idea\n• Type 'human' to draft a handoff to Aaron\n• Type 'play' or 'theme'" },
+  { tags:["hello","hi","hey","yo","morning","greetings"], ans:
+    "Hi — WOO here. Tell me about your business or process, or ask about Aaron's career, shipped projects, and automation capabilities." }
 ];
 
-/* ---------------- Analysis ---------------- */
-function detectIndustry(raw){
-  const rawNorm = normRaw(raw);
-  const tokens = tokenize(raw);
+/* ---------- Scoring ---------- */
+function scoreKB(query){
+  const qTokens = tokenize(query);
+  const qSet = new Set(qTokens);
+  const qJoined = qTokens.join(' ');
   let best = null, bestScore = 0;
 
-  for(const ind of INDUSTRIES){
-    let s = 0;
-    for(const kw of ind.kw){
-      const kNorm = normRaw(kw);
-      if(!kNorm) continue;
-      if(kNorm.includes(' ')){
-        if(rawNorm.includes(kNorm)) s += 5;
+  for(const item of KB){
+    let score = 0;
+    for(const tag of item.tags){
+      const tTokens = tokenize(tag);
+      if(!tTokens.length) continue;
+      const tJoined = tTokens.join(' ');
+      if(tJoined && qJoined.includes(tJoined)){
+        score += tTokens.length * 4 + 3;
       } else {
-        if(tokens.includes(kNorm)) s += 3;
-        else if(kNorm.length >= 5){
-          for(const t of tokens){
-            if(t.length >= 4 && lev(t,kNorm) <= 1){ s += 1.5; break; }
-          }
-        }
+        for(const tt of tTokens) if(qSet.has(tt)) score += 2;
       }
     }
-    if(s > bestScore){ bestScore = s; best = ind; }
+    if(score > bestScore){ bestScore = score; best = item; }
   }
-  return {industry: best, score: bestScore};
+  return { best, bestScore };
 }
 
-function extractMatches(raw, list){
-  const rawNorm = normRaw(raw);
-  const tokens = tokenize(raw);
-  const found = [];
-  for(const item of list){
-    const kws = Array.isArray(item) ? item : item.kw;
-    for(const kw of kws){
-      const kNorm = normRaw(kw);
-      if(!kNorm) continue;
-      if(kNorm.includes(' ')){
-        if(rawNorm.includes(kNorm)){ found.push(item); break; }
-      } else if(tokens.includes(kNorm)){ found.push(item); break; }
+function detectDomain(query){
+  const qTokens = tokenize(query);
+  const qSet = new Set(qTokens);
+  const qJoined = qTokens.join(' ');
+  let best = null, bestScore = 0, matched = [];
+
+  for(const d of DOMAINS){
+    let score = 0, hits = [];
+    for(const kw of d.keywords){
+      const kwTokens = kw.toLowerCase().split(/\s+/);
+      if(kwTokens.length > 1){
+        if(qJoined.includes(kw.toLowerCase())){ score += 5; hits.push(kw); }
+      } else if(qSet.has(kwTokens[0])){
+        score += 3; hits.push(kw);
+      }
+    }
+    if(score > bestScore){
+      bestScore = score; best = d; matched = [...new Set(hits)];
     }
   }
-  return found;
+  return { domain: best, score: bestScore, matched };
 }
 
-function extractActions(raw){
-  const rawNorm = normRaw(raw);
-  const tokens = tokenize(raw);
-  const out = [];
-  for(const a of ACTION_WORDS){
-    const aNorm = normRaw(a);
-    if(aNorm.includes(' ')){
-      if(rawNorm.includes(aNorm)) out.push(a);
-    } else if(tokens.includes(aNorm)) out.push(a);
-  }
-  return [...new Set(out)];
-}
-
-function extractPhrases(raw){
-  const re = /\b(buy|purchase|sell|grow|fatten|produce|make|manufacture|deliver|repair|rent|offer|provide|manage|source|import|export|distribute|supply|teach|treat|serve|clean|build|install|maintain|track|record|invoice|collect|remind|schedule|book|screen|hire|onboard|verify|extract|classify|summarize|answer|report|dispatch|route)\s+([a-z][a-z0-9'-]*(?:\s+[a-z][a-z0-9'-]*){0,1})/gi;
-  const out = [];
-  let m;
-  while((m = re.exec(raw)) !== null){
-    out.push((m[1] + ' ' + m[2]).toLowerCase().trim());
-  }
-  return [...new Set(out)].slice(0,4);
-}
-
-function extractPains(raw){
-  const rawNorm = normRaw(raw);
-  const tokens = tokenize(raw);
+function detectVerbs(query, domain){
+  const q = ' ' + query.toLowerCase() + ' ';
   const found = [];
-  for(const group of PAINS){
-    for(const p of group){
-      const pNorm = normRaw(p);
-      if(pNorm.includes(' ')){
-        if(rawNorm.includes(pNorm)){ found.push(p); break; }
-      } else if(tokens.includes(pNorm)){ found.push(p); break; }
-    }
+  const src = domain ? domain.verbs : ["buy","sell","track","automate","invoice","remind","report","extract","route","classify","schedule"];
+  for(const v of src){
+    if(q.includes(v.toLowerCase())) found.push(v);
   }
   return [...new Set(found)];
 }
 
-/* ---------------- KB scoring ---------------- */
-function scoreKB(raw){
-  const rawNorm = normRaw(raw);
-  const tokens = tokenize(raw);
-  let best = null, bestScore = 0;
-
-  for(const item of KB){
-    let s = 0;
-    for(const tag of item.tags){
-      const tNorm = normRaw(tag);
-      if(!tNorm) continue;
-      if(rawNorm === tNorm || (' '+rawNorm+' ').includes(' '+tNorm+' ')){
-        s += tNorm.split(' ').length * 4 + 4;
-      } else {
-        const tTokens = tNorm.split(' ').filter(x => x.length > 1 && !STOP.has(x));
-        if(!tTokens.length) continue;
-        let hits = 0;
-        for(const tt of tTokens){
-          if(tokens.includes(tt)) hits++;
-          else if(tt.length >= 5 && tokens.some(tk => tk.length >= 4 && lev(tk,tt) <= 1)) hits += 0.7;
-        }
-        s += hits * 2;
-      }
-    }
-    if(s > bestScore){ bestScore = s; best = item; }
-  }
-  return {best, bestScore};
+function detectPain(query){
+  return /(manual|excel|spreadsheet|paper|late|lost|forget|chaos|messy|tired|chase|hard|broken|slow|leak|lose|losing|stuck|overwhelm|headache|pain|repeat)/i.test(query);
 }
 
-/* ---------------- Session state ---------------- */
-let session = {
-  active: false,
-  industry: null,
-  raw: "",
-  actions: [],
-  phrases: [],
-  channels: [],
-  pains: [],
-  answers: [],
-  pendingQs: [],
-  qIndex: 0,
-  finalAnswers: []
-};
-
-function resetSession(){
-  session = {active:false, industry:null, raw:"", actions:[], phrases:[], channels:[], pains:[], answers:[], pendingQs:[], qIndex:0, finalAnswers:[]};
+/* ---------- Dynamic Chips ---------- */
+function setChips(list){
+  if(!chipsEl) return;
+  chipsEl.innerHTML = '';
+  list.forEach(item => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = item.label;
+    b.addEventListener('click', () => {
+      input.value = item.value || item.label;
+      input.dispatchEvent(new KeyboardEvent('keydown', { key:'Enter' }));
+    });
+    chipsEl.appendChild(b);
+  });
 }
 
-function analyze(raw){
-  const ind = detectIndustry(raw);
-  const channels = extractMatches(raw, CHANNELS_TOOLS.map(c => ({kw:c.kw}))).map(x => {
-    // map back by kw ref
-    const found = CHANNELS_TOOLS.find(c => c.kw === x.kw);
-    return found ? found.name : "";
-  }).filter(Boolean);
+const DEFAULT_CHIPS = [
+  { label:"Plan a project", value:"start" },
+  { label:"Describe my business", value:"I run a business where I..." },
+  { label:"What can Aaron build?", value:"What else can Aaron build?" },
+  { label:"RAG & document AI", value:"How does Aaron do RAG and document intelligence?" },
+  { label:"Finance & KYC automation", value:"Can Aaron automate finance and KYC workflows?" },
+  { label:"Rates & timeline", value:"What are Aaron's rates and timelines?" },
+  { label:"Contact Aaron", value:"How do I contact Aaron?" }
+];
 
-  const pains = extractPains(raw);
-  const actions = extractActions(raw);
-  const phrases = extractPhrases(raw);
-  return {industry: ind.industry, indScore: ind.score, channels, pains, actions, phrases};
+/* ---------- Empathy + Explainability Composer ---------- */
+function empathyLine(pain, domain, raw){
+  if(pain){
+    return `That sounds like a real headache when it's done manually. Good news: the exact process you described is very automatable.`;
+  }
+  if(domain){
+    return `That sounds like a clear, practical operation. The good news is the steps you described map cleanly to automation.`;
+  }
+  return `Let's look at this together.`;
 }
 
-/* ---------------- Compose business response ---------------- */
-function composeBusinessResponse(raw, isFollowUp){
-  const a = analyze(raw);
-  if(a.industry) session.industry = a.industry;
-  session.raw = (session.raw ? session.raw + " | " : "") + raw;
-  session.actions = [...new Set([...session.actions, ...a.actions])];
-  session.phrases = [...new Set([...session.phrases, ...a.phrases])];
-  session.channels = [...new Set([...session.channels, ...a.channels])];
-  session.pains = [...new Set([...session.pains, ...a.pains])];
-
-  const ind = session.industry;
-
-  const processSummary = session.phrases.length
-    ? session.phrases.join(" → ")
-    : (session.actions.length ? session.actions.join(" → ") : (ind ? ind.flow : raw.slice(0,120)));
-
-  let ideas = [];
-  if(ind){
-    ideas = [...ind.ideas];
-  } else {
-    ideas = [
-      "Structured intake from your current channel into one database with statuses and ownership.",
-      "Automated reminders/follow-ups for pending requests, payments, or tasks.",
-      "Daily/weekly summary report so you see volume, bottlenecks, and outcomes.",
-      "Custom Python/Node/SQL logic for any calculations, validations, or integrations."
-    ];
-  }
-
-  /* add contextual plays */
-  const combinedNorm = normRaw(session.raw);
-  for(const sig of SIGNAL_IDEAS){
-    if(sig.trig.some(t => combinedNorm.includes(normRaw(t)))){
-      if(!ideas.some(i => i.toLowerCase().includes(sig.idea.slice(0,25).toLowerCase()))){
-        ideas.push(sig.idea);
-      }
-    }
-  }
-  ideas = [...new Set(ideas)].slice(0, 6);
-
-  const stack = ind ? ind.stack : "n8n/Make + Airtable/Google Sheets/Postgres + WhatsApp/Gmail + Python/Node APIs";
-
-  const qs = ind ? ind.qs.slice() : [
-    "Where is this tracked today (WhatsApp, Excel, paper, or a system)?",
-    "Roughly how many requests/orders/customers per day or week?"
-  ];
-  if(!session.channels.length && qs.length < 3){
-    qs.push("Which tools or apps must it connect with (WhatsApp, Email, Sheets, CRM, database, PDFs)?");
-  }
-
-  if(!isFollowUp){
-    session.active = true;
-    session.pendingQs = qs;
-    session.qIndex = 0;
-    session.answers = [];
-
-    const lines = [];
-    lines.push("Here is what I understand:");
-    lines.push("• Domain: " + (ind ? ind.name : "Custom business/operation (inferred from your description)"));
-    lines.push("• Process: " + processSummary);
-    if(session.channels.length) lines.push("• Channels/tools mentioned: " + session.channels.join(", "));
-    if(session.pains.length) lines.push("• Friction spotted: " + session.pains.join(", "));
-    lines.push("");
-    lines.push("What Aaron could build for you:");
-    ideas.forEach((idea,i) => lines.push(`  ${i+1}. ${idea}`));
-    lines.push("");
-    lines.push("Suggested stack: " + stack);
-    lines.push("");
-    lines.push("Quick questions to scope it for Aaron:");
-    qs.forEach((q,i) => lines.push(`  ${i+1}. ${q}`));
-    lines.push("");
-    lines.push("Reply with your answers (or type 'brief' anytime) and I will turn this into a project brief for Aaron.");
-    return lines.join("\n");
-  } else {
-    // follow-up / answers
-    session.answers.push(raw);
-    // if short answer, ask next question
-    const concise = cleanTokenCount(raw) < 8;
-    if(session.answers.length === 1 && concise && session.pendingQs.length > 1){
-      session.qIndex = 1;
-      const nextQ = session.pendingQs[1];
-      const lines = [];
-      lines.push("Noted — updated understanding:");
-      lines.push("• Process: " + processSummary);
-      if(session.channels.length) lines.push("• Tools/channels: " + session.channels.join(", "));
-      if(session.pains.length) lines.push("• Pains: " + session.pains.join(", "));
-      lines.push("");
-      lines.push("One more thing: " + nextQ);
-      lines.push("Then type 'brief' (or reply) and I will prepare the project brief for Aaron.");
-      return lines.join("\n");
-    }
-
-    // if enough info or detailed follow-up -> brief automatically
-    return null; // signals caller to generate brief
-  }
+function explainMapping(domain, matched, verbs, raw){
+  const kwPart = matched.length ? `you mentioned "${matched.slice(0,5).join(', ')}"` : `you described a workflow in ${domain.name}`;
+  const verbPart = verbs.length ? ` (steps: ${verbs.join(' → ')})` : '';
+  return `Why I mapped this: ${kwPart}${verbPart} → ${domain.summary}.`;
 }
 
-function cleanTokenCount(s){
-  return tokenize(s).length;
+/* ---------- Stage 1: Domain Exploration (Leaks + 1 Focused Question) ---------- */
+function composeDomainExplore(domain, raw, matched, verbs, pain){
+  session.mode = "domain_explore";
+  session.domain = domain;
+  session.rawDescription = raw;
+  session.detectedKeywords = matched;
+  session.detectedVerbs = verbs;
+  session.painDetected = pain;
+
+  const rationale = explainMapping(domain, matched, verbs, raw);
+  session.lastRationale = rationale;
+
+  const out = [];
+  out.push(empathyLine(pain, domain, raw));
+  out.push(`I read this as ${domain.name.toLowerCase()} — ${domain.summary}.`);
+  out.push(rationale);
+  out.push("");
+  out.push("Where businesses like this usually leak time or margin:");
+  domain.leaks.forEach((leak, i) => out.push(`  ${i+1}. ${leak}`));
+  out.push("");
+  out.push("Which of these 3 hurts most right now? (Or tell me in your own words.)");
+
+  setChips([
+    { label:"Leak #1", value: domain.leaks[0] },
+    { label:"Leak #2", value: domain.leaks[1] },
+    { label:"Leak #3", value: domain.leaks[2] },
+    { label:"Show all 4 builds", value:"show playbooks" },
+    { label:"Make a brief for Aaron", value:"brief" }
+  ]);
+
+  return out.join("\n");
 }
 
-/* ---------------- Brief generation ---------------- */
-function buildMailto(){
-  const ind = session.industry;
-  const ideas = ind ? ind.ideas.slice(0,4) : [];
-  const subject = encodeURIComponent("Project brief via WOO: " + (ind ? ind.name : "Automation inquiry"));
-  const lines = [];
-  lines.push("Hi Aaron,");
-  lines.push("");
-  lines.push("I used WOO on your portfolio to outline a project:");
-  lines.push("");
-  lines.push("Description:");
-  lines.push(session.raw || "(none)");
-  lines.push("");
-  if(ind){
-    lines.push("Domain: " + ind.name);
-    lines.push("Process: " + ind.flow);
-    lines.push("");
-  }
-  if(session.channels.length) lines.push("Tools/channels mentioned: " + session.channels.join(", "));
-  if(session.pains.length) lines.push("Pains/friction: " + session.pains.join(", "));
-  lines.push("");
-  if(session.answers.length){
-    lines.push("My answers:");
-    session.answers.forEach((a,i) => lines.push(`  ${i+1}. ${a}`));
-    lines.push("");
-  }
-  if(ideas.length){
-    lines.push("Suggested automation directions:");
-    ideas.forEach((x,i)=>lines.push(`  ${i+1}. ${x}`));
-    lines.push("");
-  }
-  lines.push("Technical architecture, security, integrations, and pricing/payment can be discussed directly with you.");
-  lines.push("");
-  lines.push("Thanks!");
-  return "mailto:aaronrumenera07@gmail.com?subject=" + subject + "&body=" + encodeURIComponent(lines.join("\n"));
+/* ---------- Stage 2: Playbook Recommendation + 1 Follow-up ---------- */
+function composePlaybookStage(domain, chosenText, pain){
+  session.mode = "diagnostic";
+  session.bottleneck = chosenText || "main manual bottleneck";
+
+  const pb = domain.playbooks[0];
+  session.playbook = pb;
+
+  const rationale = `Why this build: you pointed to "${session.bottleneck.slice(0,90)}" → in ${domain.name.toLowerCase()}, that maps directly to ${pb.name} (${pb.flow}).`;
+  session.lastRationale = rationale;
+
+  const out = [];
+  out.push(empathyLine(pain || true, domain, chosenText));
+  out.push(rationale);
+  out.push("");
+  out.push(`Recommended build: ${pb.name}`);
+  out.push(`  Flow: ${pb.flow}`);
+  out.push(`  Outcome: ${pb.out}`);
+  out.push(`  Stack: ${domain.stack}`);
+  out.push("");
+  out.push(`Quick diagnostic question: ${domain.questions[0]}`);
+
+  setChips([
+    { label:"Answer: Excel/Sheets", value:"Mostly Excel/Google Sheets" },
+    { label:"Answer: Paper/WhatsApp", value:"Mostly paper and WhatsApp/calls" },
+    { label:"See all 4 builds", value:"show playbooks" },
+    { label:"Make a brief for Aaron", value:"brief" }
+  ]);
+
+  return out.join("\n");
 }
 
-function generateBrief(){
-  const ind = session.industry;
-  const mailto = buildMailto();
+/* ---------- Show All 4 Playbooks ---------- */
+function composeAllPlaybooks(domain){
+  const out = [];
+  out.push(`Here are the 4 builds Aaron can ship for ${domain.name.toLowerCase()}:`);
+  domain.playbooks.forEach((pb, i) => {
+    out.push(`\n${i+1}. ${pb.name}`);
+    out.push(`   Flow: ${pb.flow}`);
+    out.push(`   Outcome: ${pb.out}`);
+  });
+  out.push(`\nSuggested stack: ${domain.stack}`);
+  out.push(`\nWant me to turn your pick into a brief for Aaron? Click 'Make a brief for Aaron' or type your preferred option.`);
+  session.lastRationale = `Showed all 4 playbooks for ${domain.name} because you asked to see options.`;
+  setChips([
+    { label:"Build #1", value:"Let's go with build 1: " + domain.playbooks[0].name },
+    { label:"Build #2", value:"Let's go with build 2: " + domain.playbooks[1].name },
+    { label:"Build #3", value:"Let's go with build 3: " + domain.playbooks[2].name },
+    { label:"Build #4", value:"Let's go with build 4: " + domain.playbooks[3].name },
+    { label:"Make a brief for Aaron", value:"brief" }
+  ]);
+  return out.join("\n");
+}
 
-  const summary = [
-    "────────────────────────────",
-    "PROJECT BRIEF READY — for Aaron",
-    "────────────────────────────",
-    "Domain: " + (ind ? ind.name : "Custom operation"),
-    "Description: " + (session.raw || "—").slice(0, 300),
-    session.channels.length ? "Tools/channels: " + session.channels.join(", ") : "",
-    session.pains.length ? "Pains: " + session.pains.join(", ") : "",
-    session.answers.length ? "Answers:\n" + session.answers.map((a,i)=>`  ${i+1}. ${a}`).join("\n") : "",
-    "",
-    "Note: technical architecture, security, integrations, and pricing/payment are handled directly by Aaron.",
-    "────────────────────────────"
+/* ---------- Stage 3: Project Brief + mailto Handoff ---------- */
+function composeBrief(extraInfo){
+  const d = session.domain;
+  const goal = d ? `${d.name} — ${session.rawDescription}` : (session.rawDescription || session.bottleneck || "Custom automation request");
+  const pb = session.playbook || (d ? d.playbooks[0] : null);
+  const details = [
+    session.bottleneck ? `Bottleneck: ${session.bottleneck}` : null,
+    extraInfo ? `Current tools/details: ${extraInfo}` : null
   ].filter(Boolean).join("\n");
 
-  appendLine(summary, "ai");
-  appendLink("📧 Click here to open an email to Aaron with this brief →", mailto, "user");
-  appendLine("Or email: aaronrumenera07@gmail.com", "sys");
-  resetSession();
+  const subject = encodeURIComponent("Project brief via WOO: " + (d ? d.name : "Automation request"));
+  const bodyText =
+    `Hi Aaron,\n\nI used WOO on your portfolio to outline a project:\n\n` +
+    `1) Process / business:\n${goal}\n\n` +
+    (pb ? `2) Suggested build:\n${pb.name}\nFlow: ${pb.flow}\nOutcome: ${pb.out}\n\n` : "") +
+    (details ? `3) Details:\n${details}\n\n` : "") +
+    `Technical architecture, security, scoping, and pricing/payment can be handled directly with you.\n\n` +
+    `Reply to this email so we can set up a short call.\n`;
+
+  const mailto = `mailto:${AARON_EMAIL}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+  session.mode = "brief_ready";
+  session.lastRationale = `Compiled your description + selected build into a pre-filled email brief so Aaron can handle technical scope, security, and payment.`;
+
+  const out = [];
+  out.push("────────────────────────────");
+  out.push("PROJECT BRIEF READY");
+  out.push(`Domain  : ${d ? d.name : "General automation"}`);
+  out.push(`Process : ${(session.rawDescription || goal).slice(0,180)}`);
+  if(pb) out.push(`Build   : ${pb.name}`);
+  if(session.bottleneck) out.push(`Focus   : ${session.bottleneck}`);
+  if(extraInfo) out.push(`Tools   : ${extraInfo}`);
+  out.push("Technical details, architecture, security, and payment are handled directly by Aaron.");
+  out.push("Click or copy this link to email Aaron:");
+  out.push(mailto);
+  out.push("────────────────────────────");
+
+  setChips([
+    { label:"Scope another process", value:"start" },
+    { label:"See Aaron's shipped work", value:"What projects has Aaron shipped?" },
+    { label:"Contact info", value:"How do I contact Aaron?" }
+  ]);
+
+  return out.join("\n");
 }
 
-/* ---------------- Terminal helpers ---------------- */
+/* ---------- Transparent Uncertainty / Human Handoff ---------- */
+function composeHandoff(reasonText){
+  session.mode = "handoff";
+  const q = reasonText || session.rawDescription || "General question";
+  const subject = encodeURIComponent("Question via WOO portfolio");
+  const bodyText = `Hi Aaron,\n\nWOO passed along this question/brief from a visitor:\n\n"${q}"\n\nPlease reply directly.\n`;
+  const mailto = `mailto:${AARON_EMAIL}?subject=${subject}&body=${encodeURIComponent(bodyText)}`;
+  session.lastRationale = `I did not have a verified answer offline, so I am handing this directly to Aaron instead of guessing.`;
+
+  setChips([
+    { label:"Tell me about Aaron", value:"Who is Aaron?" },
+    { label:"Aaron's certifications", value:"Show me Aaron's certifications" },
+    { label:"Rates & timeline", value:"What are Aaron's rates and timelines?" }
+  ]);
+
+  return (
+    "I don't have a verified answer for that in my offline notes — so I won't guess.\n\n" +
+    "You can either ask me about Aaron's career, certifications, shipped projects, or automation capabilities, OR I can pass this exact note straight to Aaron:\n\n" +
+    mailto
+  );
+}
+
+/* ---------- Guided `start` Flow ---------- */
+const discovery = { active:false, step:0, data:{ goal:'', tools:'', pain:'' } };
+function startDiscovery(){
+  discovery.active = true; discovery.step = 1;
+  session.mode = "scoping";
+  session.rawDescription = "";
+  appendLine("WOO · project scoping mode", "sys");
+  appendLine("What would you like Aaron to build or automate? (Describe your business/process in plain English.)", "ai");
+  appendLine("Type 'cancel' anytime to stop.", "sys");
+  setChips([
+    { label:"Cattle fattening example", value:"I buy skinny cows, grow them fat, and sell them" },
+    { label:"Invoice chasing", value:"We track invoices in Excel and chase late payments manually" },
+    { label:"Customer support", value:"We get too many WhatsApp/email support questions and miss urgent ones" },
+    { label:"Cancel", value:"cancel" }
+  ]);
+}
+function handleDiscoveryInput(q){
+  const lower = q.toLowerCase().trim();
+  if(lower === 'cancel' || lower === 'stop'){
+    discovery.active = false; session.mode = "idle";
+    appendLine("Scoping cancelled. Ask me anything else.", "sys");
+    setChips(DEFAULT_CHIPS);
+    return;
+  }
+  if(discovery.step === 1){
+    discovery.data.goal = q;
+    discovery.active = false;
+    const { domain, score, matched } = detectDomain(q);
+    const verbs = detectVerbs(q, domain);
+    const pain = detectPain(q);
+    if(domain && score >= 2){
+      const text = composeDomainExplore(domain, q, matched, verbs, pain);
+      appendLine(text, 'ai');
+    } else {
+      discovery.active = true; discovery.step = 2;
+      appendLine("Got it. What tools/data sources are involved today (e.g., Excel, WhatsApp, Gmail, Slack, CRM, PDFs, Postgres)?", "ai");
+    }
+    return;
+  }
+  if(discovery.step === 2){
+    discovery.data.tools = q;
+    discovery.active = false;
+    session.rawDescription = discovery.data.goal + " (tools: " + q + ")";
+    appendLine(composeBrief("Tools/stack: " + q), 'ai');
+    return;
+  }
+}
+
+/* ---------- Main Policy Router ---------- */
+function processUserInput(q){
+  const lower = q.toLowerCase().trim();
+  const pain = detectPain(q);
+
+  // Global utility commands
+  if(lower === 'play'){ startReactionGame(); return; }
+  if(lower === 'theme'){ cycleTheme(); return; }
+  if(lower === 'help' || lower === '?'){
+    appendLine(KB.find(k => k.tags.includes('help')).ans, 'ai');
+    setChips(DEFAULT_CHIPS);
+    return;
+  }
+  if(lower === 'why'){
+    if(session.lastRationale){
+      appendLine("Why I said that:\n" + session.lastRationale, 'ai');
+    } else {
+      appendLine("I haven't mapped a domain recommendation yet. Describe a business or process and type 'why' afterward.", 'ai');
+    }
+    return;
+  }
+  if(lower === 'human' || lower === 'talk to human' || lower === 'email aaron' || lower === 'handoff' || lower === 'contact aaron'){
+    appendLine(composeHandoff(session.rawDescription || q), 'ai');
+    return;
+  }
+  if(lower === 'cancel' || lower === 'reset' || lower === 'back' || lower === 'home'){
+    resetSession();
+    appendLine("Back to main mode. Tell me about your business/process or ask about Aaron.", 'sys');
+    setChips(DEFAULT_CHIPS);
+    return;
+  }
+  if(lower === 'start' || lower === 'plan' || lower === 'plan a project' || lower === 'build for me' || lower === 'scope'){
+    startDiscovery(); return;
+  }
+
+  // If in discovery mode, route there
+  if(discovery.active){ handleDiscoveryInput(q); return; }
+
+  // Brief shortcut inside an active domain
+  if((lower === 'brief' || lower.includes('make a brief') || lower.includes('email aaron')) && session.domain){
+    appendLine(composeBrief(), 'ai');
+    return;
+  }
+  if(lower === 'show playbooks' || lower === 'more' || lower === 'options'){
+    if(session.domain){
+      appendLine(composeAllPlaybooks(session.domain), 'ai');
+      return;
+    }
+  }
+
+  // Domain follow-up flow: if user just gave bottleneck/tools after domain_explore/diagnostic
+  if(session.domain && (session.mode === "domain_explore" || session.mode === "diagnostic")){
+    // Check if they picked a leak / answered diagnostic vs asked an unrelated KB question
+    const kbCheck = scoreKB(q);
+    const isUnrelatedKB = kbCheck.best && kbCheck.bestScore >= 5 && /(aaron|rate|price|contact|certif|education|language|location|shipped|experience|bank)/i.test(q);
+    if(!isUnrelatedKB){
+      if(session.mode === "domain_explore"){
+        // They answered which leak hurts / bottleneck
+        // Pick matching playbook if possible
+        const idx = /leak #?2|second|2\b/i.test(q) ? 1 : (/leak #?3|third|3\b/i.test(q) ? 2 : 0);
+        session.playbook = session.domain.playbooks[idx] || session.domain.playbooks[0];
+        const text = composePlaybookStage(session.domain, q, pain);
+        appendLine(text, 'ai');
+        return;
+      }
+      if(session.mode === "diagnostic"){
+        // Second follow-up answer -> produce brief
+        appendLine(composeBrief("Current tool/process: " + q), 'ai');
+        return;
+      }
+    }
+  }
+
+  // Direct "why" / explain request
+  if(lower.startsWith('why ')){
+    appendLine("Let me map that cleanly for you.", 'ai');
+  }
+
+  // Detect domain from free text
+  const { domain, score: dScore, matched } = detectDomain(q);
+  const verbs = detectVerbs(q, domain);
+  const kbMatch = scoreKB(q);
+
+  // 1) If strong domain signal (business/process description)
+  const businessCue = /(business|farm|fatten|buy|sell|shop|store|company|clinic|school|clients|customers|orders|process|invoice|tenant|guest|patient|driver|students|members|sites?|projects?)/i.test(q);
+  if(domain && (dScore >= 3 || (dScore >= 1 && businessCue))){
+    // If they are just asking a pure Aaron factual question, KB wins
+    if(kbMatch.best && kbMatch.bestScore >= 7 && /(aaron|his|certif|experience|bank|resume|cv)/i.test(q)){
+      appendLine(kbMatch.best.ans, 'ai');
+      return;
+    }
+    const text = composeDomainExplore(domain, q, matched, verbs, pain);
+    appendLine(text, 'ai');
+    return;
+  }
+
+  // 2) Strong KB match about Aaron
+  if(kbMatch.best && kbMatch.bestScore >= 4){
+    session.lowConfStreak = 0;
+    appendLine(kbMatch.best.ans, 'ai');
+    if(session.mode === "idle"){
+      setChips([
+        { label:"What can Aaron build?", value:"What else can Aaron build?" },
+        { label:"Describe my business", value:"start" },
+        { label:"Rates & timeline", value:"What are Aaron's rates and timelines?" },
+        { label:"Contact Aaron", value:"How do I contact Aaron?" }
+      ]);
+    }
+    return;
+  }
+
+  // 3) Soft domain or direct project intent
+  if(/(i want|i need|we need|build me|automate our|automate my|quote for|hire aaron|my business|i run a|we run a)/i.test(q)){
+    startDiscovery();
+    input.value = q; // prefill? No, we already logged q; let startDiscovery ask tools instead
+    discovery.data.goal = q;
+    discovery.step = 2;
+    appendLine(`Got it — noted: "${q}"`, 'ai');
+    appendLine("What tools or data sources should it connect with? (e.g., Excel/Sheets, WhatsApp, Gmail, CRM, Postgres, PDFs...)", 'ai');
+    return;
+  }
+
+  // 4) Transparent uncertainty + handoff (never dump Inbox Triage/location)
+  session.lowConfStreak++;
+  appendLine(composeHandoff(q), 'ai');
+}
+
+function resetSession(){
+  session.mode = "idle";
+  session.domain = null;
+  session.rawDescription = "";
+  session.detectedKeywords = [];
+  session.detectedVerbs = [];
+  session.painDetected = false;
+  session.bottleneck = "";
+  session.currentTool = "";
+  session.timeline = "";
+  session.playbook = null;
+  session.lowConfStreak = 0;
+  discovery.active = false;
+}
+
+/* ---------- Terminal helpers ---------- */
 function appendLine(text, cls){
   if(!text) return;
   const d = document.createElement('div');
@@ -1024,91 +1032,7 @@ function appendLine(text, cls){
   body.scrollTop = body.scrollHeight;
 }
 
-function appendLink(label, href, cls){
-  const d = document.createElement('div');
-  d.className = 'line ' + (cls || 'user');
-  const a = document.createElement('a');
-  a.href = href;
-  a.textContent = label;
-  a.style.color = 'var(--lime)';
-  a.style.textDecoration = 'underline';
-  a.style.wordBreak = 'break-word';
-  if(href.startsWith('http')){ a.target = '_blank'; a.rel = 'noopener noreferrer'; }
-  d.appendChild(a);
-  body.appendChild(d);
-  body.scrollTop = body.scrollHeight;
-}
-
-/* ---------------- Main pipeline ---------------- */
-function builtInAnswer(raw){
-  const lower = raw.toLowerCase().trim();
-
-  // direct commands
-  if(lower === 'help' || lower === 'commands'){
-    return KB.find(k => k.tags.includes('help')).ans;
-  }
-
-  const kb = scoreKB(raw);
-  const bizIntent = /(i have|i run|we run|my business|our business|i own|we own|i sell|we sell|i make|we make|i produce|we produce|i deliver|we deliver|i want to automate|we want to automate|i need to automate|we need to automate|i want to build|we want to build)/i.test(raw);
-
-  // if active session, treat as answer unless clearly KB question about Aaron
-  if(session.active){
-    const aaronQuestion = /aaron|his |he |career|cert|rate|price|contact|linkedin|github|shipped|project|rag|stack|about him/i.test(raw);
-    if(aaronQuestion && kb.bestScore >= 4 && !bizIntent){
-      return kb.best.ans + "\n\n(We can resume scoping your automation anytime — just reply with more details or type 'brief'.)";
-    }
-    const resp = composeBusinessResponse(raw, true);
-    if(resp === null){ generateBrief(); return null; }
-    return resp;
-  }
-
-  // not active:
-  const a = analyze(raw);
-  const hasBizSignal = a.indScore >= 3 || (a.actions.length >= 1 && tokenize(raw).length >= 4) || (a.channels.length >= 1 && tokenize(raw).length >= 4) || a.pains.length >= 1 || bizIntent;
-
-  if(hasBizSignal){
-    const resp = composeBusinessResponse(raw, false);
-    return resp;
-  }
-
-  if(kb.best && kb.bestScore >= 4){
-    return kb.best.ans;
-  }
-
-  // vague start or generic
-  if(lower === 'start' || lower === 'plan' || lower === 'plan a project' || lower === 'hire' || lower === 'build for me'){
-    resetSession();
-    session.active = true;
-    return "Great — tell me what you do or the process you want automated.\nExamples:\n• \"I run a cattle fattening business buying skinny cows and selling when fat\"\n• \"We run a clinic and book patients via WhatsApp\"\n• \"I sell furniture on Instagram and answer price questions all day\"\nOnce you describe it, I will map tailored automation for Aaron.";
-  }
-
-  return (
-    "Tell me about your business or process, or ask about Aaron's work.\n" +
-    "For example:\n" +
-    "• \"I have a fattening business where I buy skinny cows, grow them fat and sell them\"\n" +
-    "• \"We chase late invoices in Excel and WhatsApp\"\n" +
-    "• \"What did Aaron ship?\" or \"What are his rates?\"\n" +
-    "Or type 'start' / 'help'."
-  );
-}
-
-async function askAI(q){
-  if(!ENDPOINT) return builtInAnswer(q);
-  try {
-    const res = await fetch(ENDPOINT, {
-      method:'POST',
-      headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({question:q})
-    });
-    if(!res.ok) throw new Error('status');
-    const data = await res.json();
-    return data.answer || builtInAnswer(q);
-  } catch {
-    return builtInAnswer(q);
-  }
-}
-
-/* ---------------- Game & theme ---------------- */
+/* Reaction game */
 let gameState = 'idle', gameTimeout = null, gameStart = 0;
 function startReactionGame(){
   appendLine("WOO reaction game — wait for GREEN, then press Enter.", 'sys');
@@ -1134,11 +1058,12 @@ function handleGameInput(){
   return false;
 }
 
+/* Theme cycling */
 const themes = [
-  {bg:'#0a120e', card:'#132019', lime:'#b8ff5c', coral:'#ff6b5a'},
-  {bg:'#0e0a12', card:'#1a1320', lime:'#c8a0ff', coral:'#ff8a5c'},
-  {bg:'#0a0e14', card:'#131a24', lime:'#5cc8ff', coral:'#ffb85c'},
-  {bg:'#120e0a', card:'#201813', lime:'#ffb85c', coral:'#ff5c5c'}
+  { bg:'#0a120e', card:'#132019', lime:'#b8ff5c', coral:'#ff6b5a' },
+  { bg:'#0e0a12', card:'#1a1320', lime:'#c8a0ff', coral:'#ff8a5c' },
+  { bg:'#0a0e14', card:'#131a24', lime:'#5cc8ff', coral:'#ffb85c' },
+  { bg:'#120e0a', card:'#201813', lime:'#ffb85c', coral:'#ff5c5c' }
 ];
 let themeIdx = 0;
 function cycleTheme(){
@@ -1151,10 +1076,12 @@ function cycleTheme(){
   appendLine(`theme ${themeIdx + 1}/${themes.length} applied.`, 'sys');
 }
 
-/* ---------------- Init ---------------- */
-appendLine("Hi! I am WOO — describe ANY business or process and I will map what Aaron can automate for you, or ask about his career, certifications, shipped work, and stack.", 'ai');
-appendLine("Type 'help' for commands · 'start' to scope · 'brief' to generate project brief · 'play' for a game", 'sys');
+/* ---------- Boot WOO ---------- */
+appendLine("Hi! I am WOO — Aaron's automation assistant.", 'ai');
+appendLine("Describe your business or process (e.g. 'I buy skinny cows, fatten them, and sell') and I'll map where automation fits — or ask about Aaron's career, certs, and shipped builds.", 'ai');
+appendLine("Type 'help' · 'start' · 'why' · 'human' · 'play' · 'theme'", 'sys');
 appendLine("", 'sys');
+setChips(DEFAULT_CHIPS);
 
 input.addEventListener('keydown', async (e) => {
   if(e.key !== 'Enter') return;
@@ -1164,39 +1091,7 @@ input.addEventListener('keydown', async (e) => {
   appendLine('→ ' + q, 'user');
 
   if(gameState !== 'idle'){ handleGameInput(); return; }
-
-  const lower = q.toLowerCase().trim();
-  if(lower === 'play'){ startReactionGame(); return; }
-  if(lower === 'theme'){ cycleTheme(); return; }
-  if(lower === 'brief' || lower === 'brief me' || lower === 'email it' || lower === 'generate brief'){
-    if(session.industry || session.raw || session.answers.length){
-      generateBrief();
-    } else {
-      appendLine("Nothing to brief yet — describe your business or process first, then I will turn it into a project brief for Aaron.", 'sys');
-    }
-    return;
-  }
-  if(lower === 'cancel' || lower === 'reset' || lower === 'stop'){
-    resetSession();
-    appendLine("Scoping reset. Ask me anything about Aaron or describe a new business process.", 'sys');
-    return;
-  }
-  if(lower === 'start' || lower === 'plan' || lower === 'plan a project' || lower === 'hire' || lower === 'build for me'){
-    resetSession();
-    session.active = true;
-    appendLine("Great — tell me what you do or the process you want automated.\nExamples:\n• \"I run a cattle fattening business buying skinny cows and selling when fat\"\n• \"We run a clinic and book patients via WhatsApp\"\n• \"I sell furniture on Instagram and answer price questions all day\"", 'ai');
-    return;
-  }
-
-  const ans = await askAI(q);
-  if(ans) appendLine(ans, 'ai');
-});
-
-document.querySelectorAll('#termChips .chip').forEach(chip => {
-  chip.addEventListener('click', () => {
-    input.value = chip.dataset.q;
-    input.dispatchEvent(new KeyboardEvent('keydown', {key:'Enter'}));
-  });
+  processUserInput(q);
 });
 
 /* External links open in new tab + mailto guard */
@@ -1205,6 +1100,9 @@ document.querySelectorAll('a[href^="http"]').forEach(a => {
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
   }
+});
+document.querySelectorAll('a[href^="mailto:"]').forEach(a => {
+  a.addEventListener('click', e => e.stopPropagation());
 });
 
 if(location.hash){
