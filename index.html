@@ -88,6 +88,11 @@
   .trust-row .k{color:var(--text); font-weight:500}
   .trust-row .v{color:var(--dim); font-size:12px}
 
+  .standards-card{margin-top:16px; background:var(--bg-2); border:1px solid var(--line); border-radius:12px; padding:18px; font-family:var(--mono); font-size:11.5px; color:var(--dim)}
+  .standards-card h4{font-size:10.5px; color:var(--lime); letter-spacing:.12em; text-transform:uppercase; margin-bottom:10px}
+  .standards-list{display:grid; gap:6px}
+  .standards-list div::before{content:'→ '; color:var(--lime)}
+
   .ova-head{display:flex; align-items:center; gap:14px; margin-bottom:8px}
   .ova-avatar{width:42px; height:42px; border-radius:50%; background:#0a120e; border:2px solid var(--lime); color:var(--lime); display:flex; align-items:center; justify-content:center; font-family:'Arial Black',Arial,sans-serif; font-weight:900; font-size:12px; box-shadow:0 0 0 3px var(--lime-g)}
   .ova-name{font-family:var(--display); font-size:20px; font-weight:600}
@@ -136,6 +141,8 @@
   .stack-cat h4{font-family:var(--mono); font-size:10.5px; color:var(--lime); letter-spacing:.12em; text-transform:uppercase; margin-bottom:12px}
   .stack-tags{display:flex; flex-wrap:wrap; gap:6px}
   .tag{font-family:var(--mono); font-size:11px; padding:4px 9px; border-radius:5px; background:var(--bg-2); color:var(--dim); border:1px solid var(--line)}
+  .exp-badges{display:flex; flex-wrap:wrap; gap:8px; margin-top:16px}
+  .exp-badge{font-family:var(--mono); font-size:11px; color:var(--lime); padding:6px 12px; border:1px solid var(--lime); border-radius:100px; background:var(--lime-g)}
 
   .subhead{font-family:var(--mono); font-size:11.5px; color:var(--lime); letter-spacing:.1em; text-transform:uppercase; margin:28px 0 14px; display:flex; align-items:center; gap:10px}
   .subhead::after{content:''; flex:1; height:1px; background:var(--line)}
@@ -202,21 +209,20 @@
     <div class="wrap">
       <div class="boot-line" id="bootLine"></div>
       <h1>Aaron <em>Rumenera</em></h1>
-      <div class="role"><b>Automation Systems Engineer</b> — I wire the tools you already run into infrastructure that operates itself.</div>
+      <div class="role"><b>Automation Systems Engineer</b> — I design and run production automation infrastructure that operates itself.</div>
 
       <div class="hero-grid" style="margin-top:36px">
         <div>
           <p class="lede">
-            I build and run <strong>production automation systems</strong> that sit between forms, inboxes, documents, databases, and LLMs —
-            turning manual coordination into deterministic pipelines. When the orchestration layer runs out of road,
-            I drop into <em>Python, Node, and SQL</em> without hesitation. Most of my work is invisible by design:
-            webhooks fire, records sync, models classify, exceptions route to a human, and nobody has to
-            copy-paste a spreadsheet again.
+            I engineer <strong>production automation systems</strong> that connect forms, inboxes, documents, databases, APIs, and LLMs into
+            reliable, deterministic pipelines. I don’t stop at no-code — when orchestration hits its limit, I move into
+            <em>Python, Node, and SQL</em> to harden the logic. Every system I ship includes retries, dead-letter handling,
+            confidence gates, audit trails, and clean handover docs.
           </p>
           <div class="meta-row">
             <span class="meta-pill"><b>●</b> available for builds &amp; audits</span>
             <span class="meta-pill">remote-first</span>
-            <span class="meta-pill">English · French (B2)</span>
+            <span class="meta-pill">production systems · deterministic pipelines · fallback-first</span>
           </div>
           <div class="cta-row">
             <button class="btn btn-primary" onclick="openPanel('work')">See the work →</button>
@@ -225,12 +231,25 @@
           </div>
         </div>
 
-        <div class="trust-card">
-          <h4>How Aaron builds</h4>
-          <div class="trust-row"><span class="ic">✓</span><div><div class="k">Deterministic by default</div><div class="v">LLMs reason inside a step — they never control routing, retries, or data writes.</div></div></div>
-          <div class="trust-row"><span class="ic">✓</span><div><div class="k">Fallbacks on every path</div><div class="v">Retries, dead-letter queues, and human escalation instead of silent failures.</div></div></div>
-          <div class="trust-row"><span class="ic">✓</span><div><div class="k">Ops &amp; compliance background</div><div class="v">KYC, fraud review, and high-volume support experience at U.S. Bank and WeDoSupport.</div></div></div>
-          <div class="trust-row"><span class="ic">✓</span><div><div class="k">Fixed-scope handover</div><div class="v">Written scope first; workflow exports, env vars, README, and runbook at delivery.</div></div></div>
+        <div>
+          <div class="trust-card">
+            <h4>How Aaron builds</h4>
+            <div class="trust-row"><span class="ic">✓</span><div><div class="k">Deterministic by default</div><div class="v">LLMs reason inside a step — they never control routing, retries, or data writes.</div></div></div>
+            <div class="trust-row"><span class="ic">✓</span><div><div class="k">Fallbacks on every path</div><div class="v">Retries, dead-letter queues, and human escalation instead of silent failures.</div></div></div>
+            <div class="trust-row"><span class="ic">✓</span><div><div class="k">Ops &amp; compliance background</div><div class="v">KYC, fraud review, and high-volume support experience at U.S. Bank and WeDoSupport.</div></div></div>
+            <div class="trust-row"><span class="ic">✓</span><div><div class="k">Fixed-scope handover</div><div class="v">Written scope first; workflow exports, env vars, README, and runbook at delivery.</div></div></div>
+          </div>
+
+          <div class="standards-card">
+            <h4>Engineering standards</h4>
+            <div class="standards-list">
+              <div>Idempotent steps &amp; safe retries</div>
+              <div>Dead-letter queues for failed events</div>
+              <div>Confidence gates on LLM outputs</div>
+              <div>Least-privilege API scopes</div>
+              <div>Audit logs &amp; runbook handover</div>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -249,7 +268,7 @@
           <div class="ova-role">Aaron's virtual assistant</div>
         </div>
       </div>
-      <p class="sec-sub">Tell me what you would like help with — or ask about Aaron's background, shipped projects, and certifications. Type <code style="color:var(--lime);font-family:var(--mono);font-size:12px">examples</code> if you want to see automation ideas.</p>
+      <p class="sec-sub">Tell me what you would like help with — or ask about Aaron's background, shipped projects, architecture, reliability, and certifications. Type <code style="color:var(--lime);font-family:var(--mono);font-size:12px">examples</code> if you want to see automation ideas.</p>
     </div>
 
     <div class="terminal">
@@ -327,6 +346,14 @@
       <div class="stack-cat"><h4>Integration</h4><div class="stack-tags"><span class="tag">REST APIs</span><span class="tag">JSON</span><span class="tag">Webhooks</span><span class="tag">Notion API</span><span class="tag">Slack API</span><span class="tag">Gmail API</span><span class="tag">Google Sheets API</span></div></div>
       <div class="stack-cat"><h4>AI / Retrieval</h4><div class="stack-tags"><span class="tag">LLM prompting</span><span class="tag">RAG ingestion</span><span class="tag">Document intelligence</span><span class="tag">Guardrails &amp; eval</span></div></div>
       <div class="stack-cat"><h4>CRM / Support / Ops</h4><div class="stack-tags"><span class="tag">Zendesk</span><span class="tag">Freshdesk</span><span class="tag">HubSpot</span><span class="tag">Salesforce</span><span class="tag">Dynamics 365</span><span class="tag">Docker</span><span class="tag">Git / GitHub</span></div></div>
+    </div>
+    <div class="exp-badges">
+      <span class="exp-badge">production-grade</span>
+      <span class="exp-badge">self-hosted n8n</span>
+      <span class="exp-badge">RAG / vector search</span>
+      <span class="exp-badge">SQL ETL</span>
+      <span class="exp-badge">Cloudflare Workers</span>
+      <span class="exp-badge">reliability &amp; fallback design</span>
     </div>
   </div>
 </div>
@@ -499,12 +526,11 @@
    5. "examples" (with context) → 3–4 domain builds
    6. "i want to automate invoice chasing" → acknowledges goal, asks scoping question
    7. "who is aaron" / "certifications" / "rates" / "contact" → factual KB
-   8. "can i trust him" → reliability/KYC background answer
+   8. "how does aaron handle failures / retries / security / vector db / latency" → deep technical KB
    9. "what can aaron build?" (no context) → general capabilities
    10. "brief" → mailto brief
    ============================================================ */
 
-/* ============ TABS ============ */
 const navBtns = document.querySelectorAll('#navLinks button');
 const panels = document.querySelectorAll('.panel');
 
@@ -519,7 +545,6 @@ function openPanel(name){
 }
 navBtns.forEach(btn => btn.addEventListener('click', () => openPanel(btn.dataset.target)));
 
-/* ============ BOOT LINE ============ */
 const bootTexts = [
   "initializing aaron.dev...",
   "loading career & automation context...",
@@ -531,7 +556,6 @@ const bootEl = document.getElementById('bootLine');
 function cycleBoot(){ bootEl.textContent = bootTexts[bootIdx % bootTexts.length]; bootIdx++; }
 cycleBoot(); setInterval(cycleBoot, 2800);
 
-/* ============ WOO ENGINE ============ */
 const body = document.getElementById('termBody');
 const input = document.getElementById('termInput');
 const chipsEl = document.getElementById('termChips');
@@ -580,11 +604,9 @@ function stem(w){
   if(w.endsWith('s') && !w.endsWith('ss') && w.length > 3) return w.slice(0,-1);
   return w;
 }
-
 function tokenize(str){
   return String(str || "").toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(w => w.length > 1 && !STOP.has(w));
 }
-
 function normalizeTokens(str){
   return tokenize(str).map(w => {
     const st = stem(w);
@@ -1065,7 +1087,7 @@ const DOMAINS = [
   }
 ];
 
-/* ---------- KB about Aaron (location, phone, extra languages removed) ---------- */
+/* ---------- KB about Aaron (languages removed completely, expertise added) ---------- */
 const KB = [
   { tags:["who is aaron","about aaron","bio","background","yourself","profile","introduce"], ans:
     "Aaron Rumenera is an Automation Systems Engineer.\nHe builds deterministic automation pipelines connecting forms, inboxes, documents, databases, APIs, and LLMs.\nBackground spans AI automation (n8n, Make, Zapier, Python, Node, SQL, RAG) and operations/compliance (KYC & Fraud at U.S. Bank, iGaming support at WeDoSupport, tech support at Kaksi Group).\nCurrently studying BSc Informatics at Mount Kenya University." },
@@ -1073,8 +1095,6 @@ const KB = [
     "Aaron's career combines compliance/operations with automation:\n• KYC & Fraud Officer — U.S. Bank (Remote, 2025): identity verification, CDD, compliance docs, risk escalations.\n• Customer Support Specialist — WeDoSupport Ltd (Remote, 2023–2024): live chat/email support, payment disputes, fraud escalation.\n• Customer Service Agent — Kaksi Group Ltd (Nairobi, 2023): technical troubleshooting.\n• AI Automation Engineer — Independent/Contract (2023–Present): production n8n/Make/Zapier/RAG pipelines." },
   { tags:["education","university","degree","informatics","mount kenya","study","student"], ans:
     "Aaron is pursuing a BSc in Informatics at Mount Kenya University (2025–present), alongside hands-on automation engineering." },
-  { tags:["language","languages","french","english","multilingual"], ans:
-    "Aaron speaks English and French (B2 Upper Intermediate). Useful for English/French client communication and bilingual support workflows." },
   { tags:["location","based","timezone","remote","where is aaron"], ans:
     "Aaron works remote-first. Location details are not published here — contact him directly for timezone/availability." },
   { tags:["certification","certifications","certificates","zapier","n8n academy","n8n102","jumpstart","basic zaps","intermediate zaps"], ans:
@@ -1091,6 +1111,16 @@ const KB = [
     "Weekly KPI Report (shipped): scheduled cron trigger → SQL metrics → LLM summary → Slack/email digest, with empty-data alert fallback." },
   { tags:["rag","retrieval augmented","knowledge base agent","vector search","citations","rag ingestion","rag chatbot"], ans:
     "RAG work (shipped):\n• Ingestion: docs/PDFs → chunked & embedded → vector store with metadata + auto-reindex.\n• Chatbot: query embedding → retrieval → LLM answer with citations, low-confidence guardrail, logging unanswered queries." },
+  { tags:["architecture","system design","how does aaron design","pipeline design","idempotency","idempotent"], ans:
+    "Aaron's architecture pattern:\n1) Deterministic control flow — triggers, routing, retries, and writes are rule-based.\n2) LLM at the reasoning step only — classification/summary with confidence score.\n3) Idempotent steps — every event carries a unique key to avoid duplicate writes on retries.\n4) Dead-letter queue + backoff for failures.\n5) Human-in-the-loop escalation when confidence drops.\n6) Full audit logging and clean handover." },
+  { tags:["failure","failures","retry","retries","dead letter","error handling","reliability","reliable","resilience"], ans:
+    "Failure handling:\n• Exponential backoff retries on transient API failures.\n• Dead-letter channel/table for events that exhaust retries.\n• Validation gates before DB writes.\n• Low-confidence AI outputs routed to human review.\n• Alerting + runbook so failures are visible and recoverable, never silent." },
+  { tags:["security","secrets","api key","privacy","least privilege","audit","compliance"], ans:
+    "Security practices:\n• API keys stored in environment secrets / secret managers (never hardcoded or exposed client-side).\n• Least-privilege scopes for each integration.\n• Sensitive data minimized in LLM prompts; audit logs for access and actions.\n• KYC/fraud background from U.S. Bank applied to compliance-sensitive flows." },
+  { tags:["evaluation","eval","guardrail","guardrails","hallucination","confidence","quality"], ans:
+    "Quality & guardrails:\n• Structured prompts with explicit constraints and refusal rules.\n• Confidence thresholds; below threshold routes to human or fallback.\n• Citation/source grounding for RAG answers.\n• Logging of unanswered queries and periodic prompt/retrieval tuning.\n• Track cost, latency, and accuracy per workflow." },
+  { tags:["cost","latency","performance","scale","scaling","throughput"], ans:
+    "Cost/latency/scale approach:\n• Cache repeated lookups; batch API calls where possible.\n• Use lightweight models for classification, heavier models only when needed.\n• Queue/buffer spikes to respect API rate limits.\n• Monitor per-workflow latency and token cost; fall back deterministically if quotas fail." },
   { tags:["what else can aaron build","what can aaron build","capabilities","services","other builds","build for me","custom build"], ans:
     "Aaron can build across:\n1) Document Intelligence (OCR/extraction/classification)\n2) RAG & Knowledge Agents (cited answers, guardrails)\n3) Finance/KYC/Compliance (invoice chasing, doc review, anomaly alerts)\n4) Sales & CRM (lead routing, follow-ups, sync)\n5) Support Ops (multi-channel triage, SLA watchdogs)\n6) Data & Custom Code (Python/SQL ETL, Postgres/Supabase, APIs, Cloudflare Workers).\nTell me what you want to automate or type 'examples'." },
   { tags:["document intelligence","ocr","pdf extraction","classify documents","summarise documents","documents"], ans:
@@ -1105,8 +1135,6 @@ const KB = [
     "Aaron uses Make, Zapier (Academy certified: Jumpstart, Basic Zaps, Intermediate Zaps), and n8n — dropping into Python/Node/SQL when logic needs durable code." },
   { tags:["python","node","javascript","code","sql","postgres","supabase","mysql","docker"], ans:
     "Code & data stack: Python, JavaScript/Node.js, SQL (PostgreSQL, MySQL, Supabase), Airtable, Google Apps Script, Docker, Git/GitHub." },
-  { tags:["reliable","reliability","failure","fallback","guardrail","safe","risk","error","retry","dead letter"], ans:
-    "Reliability engineering:\n• Deterministic control flow — LLMs reason inside a step, never control routing/writes.\n• Retries with backoff + dead-letter channels.\n• Confidence gates; low-confidence routes to a human.\n• Clean handover: exports, env vars, README, runbook." },
   { tags:["rate","rates","price","pricing","cost","budget","quote","charge","fee","payment"], ans:
     "Pricing is fixed-scope after a short discovery call (single workflow, audit of existing setup, RAG/doc/agent build, or retainer).\nTechnical architecture, contract, and payment details are handled directly by Aaron. Email aaronrumenera07@gmail.com or type 'brief'." },
   { tags:["timeline","how long","duration","deadline","deliver","when"], ans:
@@ -1118,9 +1146,9 @@ const KB = [
   { tags:["available","availability","start date","open to","full time","contract","freelance"], ans:
     "Aaron is open to contract automation builds, fixed-scope audits, and full-time remote AI/automation engineering roles." },
   { tags:["help","commands","what can you do","how to use"], ans:
-    "I am WOO, Aaron's assistant.\n• Tell me what you want to automate or improve and I'll help scope it for Aaron.\n• Ask about Aaron's career, certifications, stack, or shipped work.\n• Type 'examples' if you want ideas of what Aaron can build.\n• Type 'start' for a short project brief · 'brief' to prepare an email to Aaron · 'human' for handoff.\n• Type 'why' to see reasoning · 'play' for a game · 'theme' to cycle colors." },
+    "I am WOO, Aaron's assistant.\n• Tell me what you want to automate or improve and I'll help scope it for Aaron.\n• Ask about Aaron's career, certifications, stack, architecture, reliability, security, or shipped work.\n• Type 'examples' if you want ideas of what Aaron can build.\n• Type 'start' for a short project brief · 'brief' to prepare an email to Aaron · 'human' for handoff.\n• Type 'why' to see reasoning · 'play' for a game · 'theme' to cycle colors." },
   { tags:["hello","hi","hey","yo","morning","greetings"], ans:
-    "Hi — WOO here. Tell me what you'd like help with, or ask about Aaron's background, shipped projects, and certifications." }
+    "Hi — WOO here. Tell me what you'd like help with, or ask about Aaron's background, architecture, shipped projects, and certifications." }
 ];
 
 function scoreKB(query){
@@ -1196,6 +1224,7 @@ const DEFAULT_CHIPS = [
   { label:"Tell WOO what to automate", value:"I want to automate..." },
   { label:"Show examples", value:"examples" },
   { label:"Aaron's background", value:"Who is Aaron?" },
+  { label:"Architecture & reliability", value:"How does Aaron design reliable automation systems?" },
   { label:"Rates & timeline", value:"What are Aaron's rates and timelines?" },
   { label:"Contact Aaron", value:"How do I contact Aaron?" }
 ];
@@ -1361,7 +1390,7 @@ function composeHandoff(reasonText){
 
   return (
     "I don't have a verified answer for that in my offline notes — so I won't guess.\n\n" +
-    "You can ask me about Aaron's career, certifications, shipped projects, or tell me what you want to automate, OR I can pass this exact note straight to Aaron:\n\n" +
+    "You can ask me about Aaron's career, certifications, shipped projects, architecture, reliability, or tell me what you want to automate, OR I can pass this exact note straight to Aaron:\n\n" +
     mailto
   );
 }
@@ -1510,12 +1539,7 @@ function processUserInput(q){
     session.lowConfStreak = 0;
     appendLine(kbMatch.best.ans, 'ai');
     if(session.mode === "idle"){
-      setChips([
-        { label:"Tell WOO what to automate", value:"I want to automate..." },
-        { label:"Show examples", value:"examples" },
-        { label:"Rates & timeline", value:"What are Aaron's rates and timelines?" },
-        { label:"Contact Aaron", value:"How do I contact Aaron?" }
-      ]);
+      setChips(DEFAULT_CHIPS);
     }
     return;
   }
@@ -1596,7 +1620,7 @@ function cycleTheme(){
 }
 
 appendLine("Hi! I am WOO — Aaron's automation assistant.", 'ai');
-appendLine("Tell me what you'd like help with, or ask about Aaron's background, shipped projects, and certifications.", 'ai');
+appendLine("Tell me what you'd like help with, or ask about Aaron's background, architecture, reliability, shipped projects, and certifications.", 'ai');
 appendLine("Type 'help' · 'start' · 'examples' · 'brief' · 'human'", 'sys');
 appendLine("", 'sys');
 setChips(DEFAULT_CHIPS);
